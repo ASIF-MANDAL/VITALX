@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon background: dark brand gradient with a soft lime glow. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="#181D2B"
+                android:endColor="#08090D"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:centerX="0.55"
+                android:centerY="0.58"
+                android:gradientRadius="34%p"
+                android:startColor="#4D6E2A"
+                android:endColor="#00080A0D"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

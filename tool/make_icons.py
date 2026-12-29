@@ -72,9 +72,50 @@ BG_TOP = (0x16 / 255, 0x1A / 255, 0x27 / 255)
 BG_BOTTOM = (0x08 / 255, 0x09 / 255, 0x0D / 255)
 
 
-def shade(nx, ny, rounded):
-    """Colour + alpha for a sample point in normalised [0,1] icon space."""
+def shade(nx, ny, rounded, foreground=False):
+    """Colour + alpha for a sample point in normalised [0,1] icon space.
+
+    `foreground=True` renders the transparent adaptive-icon foreground layer:
+    only the lime mark (sized for the 66/108 safe zone) and its glow.
+    """
     col = (0.0, 0.0, 0.0, 0.0)
+
+    if foreground:
+        m = 0.42
+        d_mark = sd_round_rect(nx, ny, 0.5, 0.5, m / 2, m / 2, m * 0.30)
+        # Soft lime glow behind the mark.
+        halo = (1.0 - smoothstep(0.0, 0.16, max(d_mark, 0.0))) * 0.38
+        col = (LIME[0], LIME[1], LIME[2], halo)
+        mark_a = 1.0 - smoothstep(-0.004, 0.004, d_mark)
+        if mark_a > 0:
+            gt = clamp01(((nx - (0.5 - m / 2)) + (ny - (0.5 - m / 2))) / (2 * m))
+            lime = mix(LIME_LIGHT, LIME, clamp01(gt * 2)) if gt < 0.5 else mix(LIME, LIME_DEEP, clamp01((gt - 0.5) * 2))
+            col = over(col, (lime[0], lime[1], lime[2], mark_a))
+            hx = m / 2 - 0.045 * m
+            d_hi = sd_round_rect(nx, ny, 0.5, 0.5, hx, hx, hx * 0.62)
+            ring = (1.0 - smoothstep(0.0, 0.024 * m, abs(d_hi))) * 0.40 * mark_a
+            col = over(col, (1.0, 1.0, 1.0, ring))
+            ox = 0.5 - m / 2
+            s = m
+
+            def mp_fg(u, v):
+                return (ox + u * s, ox + v * s)
+
+            p0 = mp_fg(0.27, 0.28)
+            p1 = mp_fg(0.50, 0.67)
+            p2 = mp_fg(0.72, 0.28)
+            half = s * 0.135 * 0.5
+            d_v = min(
+                sd_segment(nx, ny, p0[0], p0[1], p1[0], p1[1]),
+                sd_segment(nx, ny, p1[0], p1[1], p2[0], p2[1]),
+            ) - half
+            v_a = (1.0 - smoothstep(-0.004, 0.004, d_v)) * mark_a
+            col = over(col, (INK[0], INK[1], INK[2], v_a))
+            sp = mp_fg(0.74, 0.225)
+            d_sp = math.hypot(nx - sp[0], ny - sp[1]) - s * 0.052
+            sp_a = (1.0 - smoothstep(-0.004, 0.004, d_sp)) * mark_a
+            col = over(col, (INK[0], INK[1], INK[2], sp_a))
+        return col
 
     if rounded:
         # Rounded tile (transparent outside).
@@ -146,7 +187,7 @@ def shade(nx, ny, rounded):
     return col
 
 
-def render(size, rounded, ss=None):
+def render(size, rounded, ss=None, foreground=False):
     if ss is None:
         ss = 3 if size <= 128 else (2 if size <= 512 else 1)
     inv = 1.0 / size
@@ -163,7 +204,7 @@ def render(size, rounded, ss=None):
                 ny = base_y + offset + sy * step
                 for sx in range(ss):
                     nx = base_x + offset + sx * step
-                    c = shade(nx, ny, rounded)
+                    c = shade(nx, ny, rounded, foreground=foreground)
                     r += c[0] * c[3]
                     g += c[1] * c[3]
                     b += c[2] * c[3]
@@ -182,8 +223,8 @@ def render(size, rounded, ss=None):
     return bytes(pixels)
 
 
-def write_png(path, size, rounded):
-    raw = render(size, rounded)
+def write_png(path, size, rounded, foreground=False):
+    raw = render(size, rounded, foreground=foreground)
     os.makedirs(os.path.dirname(path), exist_ok=True)
 
     def chunk(tag, data):
@@ -208,6 +249,38 @@ def main():
         out = os.path.join(ANDROID_RES, folder, "ic_launcher.png")
         write_png(out, size, rounded=True)
         print("wrote", os.path.relpath(out, ROOT), size)
+
+    # Android adaptive icon foreground layers (108dp canvas at each density).
+    adaptive_densities = {
+        "mipmap-mdpi": 108,
+        "mipmap-hdpi": 162,
+        "mipmap-xhdpi": 216,
+        "mipmap-xxhdpi": 324,
+        "mipmap-xxxhdpi": 432,
+    }
+    for folder, size in adaptive_densities.items():
+        out = os.path.join(ANDROID_RES, folder, "ic_launcher_foreground.png")
+        write_png(out, size, rounded=False, foreground=True)
+        print("wrote", os.path.relpath(out, ROOT), size)
+
+    # Adaptive icon descriptor (background is a gradient drawable).
+    anydpi = os.path.join(ANDROID_RES, "mipmap-anydpi-v26")
+    os.makedirs(anydpi, exist_ok=True)
+    adaptive_xml = os.path.join(anydpi, "ic_launcher.xml")
+    with open(adaptive_xml, "w", encoding="utf-8", newline="\n") as f:
+        f.write(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+            '    <background android:drawable="@drawable/ic_launcher_background" />\n'
+            '    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
+            '</adaptive-icon>\n'
+        )
+    print("wrote", os.path.relpath(adaptive_xml, ROOT))
+
+    # Play Store listing icon (512x512, opaque, full-bleed — Play applies its own mask).
+    store_icon = os.path.join(ROOT, "store", "play", "icon-512.png")
+    write_png(store_icon, 512, rounded=False)
+    print("wrote", os.path.relpath(store_icon, ROOT), 512)
 
     # iOS app icons (opaque square, the OS applies its own mask).
     contents_path = os.path.join(IOS_ICONS, "Contents.json")
