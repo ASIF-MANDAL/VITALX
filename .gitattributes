@@ -1,0 +1,13 @@
+# Treat binary assets as binary so git never tries to diff or merge them as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.blend binary
+*.blend1 binary
+*.ttf binary
+*.otf binary
+*.apk binary
+*.jar binary
+*.so binary
+*.a binary
