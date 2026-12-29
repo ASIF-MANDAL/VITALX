@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Build outputs (rebuild with `flutter build apk --release` and copy to dist/)
+/dist/
+
+# Blender autosave/backup copies (19 MB each; real backups live in the temp folder)
+*.blend1
