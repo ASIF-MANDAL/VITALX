@@ -7,25 +7,31 @@ A local-first Flutter training app featuring personalized workouts, guided 3D-re
 - **Onboarding & Personalization** — Collects goals, experience level, training styles, equipment, and weekly schedule to tailor workout recommendations.
 - **Workout Library & Builder** — 22 curated workouts, 62 exercises, search/filtering, saved/favorite workouts, and a custom workout builder.
 - **Guided Exercise Demonstrations** — 28 unique exercises rendered from a rigged athlete model across 3 camera angles (`front`, `threeQuarter`, `side`), with playback speed control (`0.5×` / `1×` / `1.5×`), equipment props, phase timeline, form cues, common mistakes & corrections, interactive front/back muscle map, and customizable sets/reps/rest.
+- **Exercise Learning Resources** — Every one of the 62 exercises has a hand-picked YouTube tutorial (verified via YouTube oEmbed) plus fallbacks to more videos and trusted written guides. Demo-less exercises open a full written guide page with steps, coach's tip, muscles and equipment, and the active-workout screen can open the guide for any exercise.
 - **Active Workout Mode** — Live session timer, set tracking, rest countdown, integrated trainer preview, optional TTS coach voice cues (`flutter_tts`), pause/resume, and partial-session saving.
 - **Progress, Body Tracking & Gamification** — Streaks, weekly volume/minutes charts (`fl_chart`), PRs, weight & body measurements history, goals, XP levels, and achievements.
-- **Local Persistence** — Offline-first storage via Hive (`local_store.dart`), dark and light themes with `Sora` and `Manrope` typography.
+- **Sharing & Legal** — Share workout/profile summaries from the app (honouring the "Include stats" and "Private profile" settings), plus offline Privacy Policy and Terms screens, open-source licences and support contact in Settings.
+- **Local Persistence** — Offline-first storage via Hive (`local_store.dart`), no `INTERNET` permission and Android cloud backup disabled; dark and light themes with `Sora` and `Manrope` typography.
 
 ## Project Structure
 
 ```text
 lib/
-  core/        Theme, router (go_router), formatting, stats, gamification, shared widgets
-  data/        Models, Hive local store, seeded workouts/exercises, demo library & poses
-  features/    Home, Onboarding, Workouts, Exercise Demo, Progress, Achievements, Profile
+  core/        Theme, router (go_router), app info, external links, share helpers, formatting, stats, gamification, shared widgets
+  data/        Models, Hive local store, seeded workouts/exercises, demo library & poses, exercise guides, legal docs
+  features/    Home, Onboarding, Workouts, Exercise Demo, Progress, Achievements, Profile, Legal
   state/       Riverpod providers, active workout controller, session actions
 assets/
   fonts/       Sora & Manrope TTF fonts
   images/      Workout & coaching photography
-  trainer/     84 encoded WebP sprite sheets (28 demos × 3 cameras, 6×5 grid, 480×600 cells)
+  trainer/     84 encoded WebP sprite sheets (28 demos × 3 cameras, 8×6 grid, 400×500 cells, 3200×3000 RGBA)
 tool/
   trainer/     Blender base rig, polish script, prop-enabled renderer, and batch export scripts
-test/          Unit tests, demo registry & asset checks, widget integration tests
+  make_icons.py         Launcher icons, adaptive icon layers, 512px store icon
+  make_store_assets.py  Play feature graphic (1024×500) from a real phone screenshot
+test/          Unit tests, demo registry & asset checks, guide/share/legal tests, widget integration tests
+docs/          GitHub Pages site: landing page, privacy policy, terms, release guide
+store/play/    Play Store listing kit: copy, data-safety answers, icon, feature graphic, screenshots
 ```
 
 ## Development Commands
@@ -35,9 +41,20 @@ test/          Unit tests, demo registry & asset checks, widget integration test
 flutter analyze
 flutter test
 
-# Build release APK
-flutter build apk --release
+# Release builds (signed with the upload key from android/key.properties)
+flutter build appbundle --release   # dist/VITALX-release.aab  (upload to Play)
+flutter build apk --release         # dist/VITALX-release.apk  (sideload / test)
 ```
+
+## Release & Play Store
+
+VITALX `1.0.0` is configured for release under the application id `com.asifmandal.vitalx` with release signing, adaptive launcher icon, dark splash screen and disabled Android backup. See:
+
+- [`docs/PLAY_STORE_RELEASE.md`](docs/PLAY_STORE_RELEASE.md) — complete Play Store release guide, signing-key backup, GitHub Pages setup and update procedure.
+- [`store/play/listing.md`](store/play/listing.md) — copy/paste store listing copy plus Data safety and Content rating answers.
+- [`docs/index.html`](docs/index.html), [`docs/privacy.html`](docs/privacy.html), [`docs/terms.html`](docs/terms.html) — public site published with GitHub Pages from `/docs`.
+
+The legal text is bundled offline in `lib/data/legal/legal_docs.dart`; keep it in sync with the HTML pages when it changes.
 
 ### Regenerating Trainer Sprite Sheets
 
