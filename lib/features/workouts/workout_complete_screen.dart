@@ -7,7 +7,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/external_links.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/share.dart';
 import '../../core/widgets/activity_ring.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/glass_card.dart';
@@ -34,6 +36,24 @@ class WorkoutCompleteScreen extends ConsumerStatefulWidget {
 class _WorkoutCompleteScreenState extends ConsumerState<WorkoutCompleteScreen> {
   void _goHome() {
     context.go('/');
+  }
+
+  Future<void> _shareWorkout(SessionCompletion completion) async {
+    final profile = ref.read(profileProvider);
+    final result = completion.result;
+    final text = buildWorkoutShareText(
+      workoutTitle: result.workout.title,
+      finishedAll: result.finishedAll,
+      durationSeconds: completion.session.durationSeconds,
+      setsCompleted: result.setsCompleted,
+      totalSets: result.totalSets,
+      xpEarned: result.xpEarned,
+      caloriesEstimate: completion.session.caloriesEstimate,
+      includeStats: profile.shareStats,
+      privateProfile: profile.privateProfile,
+      displayName: firstNameOf(profile.name),
+    );
+    await sharePlainText(context, text, subject: 'VITALX workout');
   }
 
   @override
@@ -333,11 +353,28 @@ class _WorkoutCompleteScreenState extends ConsumerState<WorkoutCompleteScreen> {
                     // Actions.
                     GlowButton(label: 'Back to Home', icon: Icons.home_rounded, onPressed: _goHome),
                     const SizedBox(height: 10),
-                    GlowButton(
-                      label: 'Train Again',
-                      icon: Icons.replay_rounded,
-                      variant: GlowButtonVariant.dark,
-                      onPressed: () => launchWorkout(ref, context, result.workout),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GlowButton(
+                            label: 'Share',
+                            icon: Icons.ios_share_rounded,
+                            variant: GlowButtonVariant.dark,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            onPressed: () => _shareWorkout(completion),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: GlowButton(
+                            label: 'Train Again',
+                            icon: Icons.replay_rounded,
+                            variant: GlowButtonVariant.dark,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            onPressed: () => launchWorkout(ref, context, result.workout),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 14),
                     Center(

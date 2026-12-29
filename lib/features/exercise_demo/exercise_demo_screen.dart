@@ -6,14 +6,18 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/glass_card.dart';
+import '../../core/widgets/learn_more_section.dart';
 import '../../core/widgets/pressable.dart';
+import '../../core/widgets/section_header.dart';
 import '../../core/widgets/ui_helpers.dart';
 import '../../core/widgets/vx_background.dart';
+import '../../core/widgets/vx_image.dart';
 import '../../data/demo/anatomy.dart';
 import '../../data/demo/demo_prefs.dart';
 import '../../data/demo/demo_timeline.dart';
 import '../../data/demo/exercise_demo.dart';
 import '../../data/demo/exercise_demos.dart';
+import '../../data/guides/exercise_guides.dart';
 import '../../data/seed/seed_exercises.dart';
 import '../../state/providers.dart';
 import 'voice_service.dart';
@@ -83,7 +87,7 @@ class _ExerciseDemoScreenState extends ConsumerState<ExerciseDemoScreen> with Si
   @override
   Widget build(BuildContext context) {
     final demo = demoForExercise(widget.exerciseId);
-    if (demo == null) return _ComingSoon(exerciseId: widget.exerciseId);
+    if (demo == null) return _ExerciseGuide(exerciseId: widget.exerciseId);
     return _buildDemo(context, demo);
   }
 
@@ -95,6 +99,10 @@ class _ExerciseDemoScreenState extends ConsumerState<ExerciseDemoScreen> with Si
     final favoriteId =
         demo.exerciseIds.contains(widget.exerciseId) ? widget.exerciseId : demo.primaryExerciseId;
     final favorite = ref.watch(savedProvider.select((s) => s.favoriteExerciseIds.contains(favoriteId)));
+    final guide = guideForExercise(
+      favoriteId,
+      exerciseSeedMap[favoriteId]?.name ?? demo.title,
+    );
     final screen = MediaQuery.sizeOf(context);
     final stageHeight = (screen.height * 0.54).clamp(360.0, 480.0);
 
@@ -166,7 +174,7 @@ class _ExerciseDemoScreenState extends ConsumerState<ExerciseDemoScreen> with Si
                   onVoiceInWorkout: (value) => ref.read(savedProvider.notifier).setVoiceInWorkout(value),
                 ),
                 _MusclesTab(demo: demo),
-                _HowToTab(demo: demo),
+                _HowToTab(demo: demo, guide: guide),
               ],
             ),
           ),
@@ -1575,9 +1583,10 @@ class _RolePanel extends StatelessWidget {
 // ───────────────────────────── How to Perform tab ─────────────────────────────
 
 class _HowToTab extends StatelessWidget {
-  const _HowToTab({required this.demo});
+  const _HowToTab({required this.demo, required this.guide});
 
   final ExerciseDemo demo;
+  final ExerciseGuide guide;
 
   @override
   Widget build(BuildContext context) {
@@ -1684,6 +1693,8 @@ class _HowToTab extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 26),
+        LearnMoreSection(guide: guide),
       ],
     );
   }
@@ -1901,104 +1912,326 @@ class _VariationCard extends StatelessWidget {
 
 // ───────────────────────────── Unmapped exercise fallback ─────────────────────────────
 
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon({required this.exerciseId});
+class _ExerciseGuide extends StatelessWidget {
+  const _ExerciseGuide({required this.exerciseId});
 
   final String exerciseId;
+
+  void _back(BuildContext context) => context.canPop() ? context.pop() : context.go('/workouts');
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
     final exercise = exerciseSeedMap[exerciseId];
+    if (exercise == null) {
+      return Scaffold(
+        backgroundColor: c.bg,
+        body: VxBackground(
+          child: SafeArea(
+            child: Column(
+              children: [
+                VxSubHeader(
+                  overline: 'Exercise guide',
+                  title: 'Exercise not found',
+                  onBack: () => _back(context),
+                ),
+                const Spacer(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Text(
+                    'We could not find this exercise in the VITALX library.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontFamily: 'Manrope', fontSize: 13.5, height: 1.5, color: c.textSecondary),
+                  ),
+                ),
+                const Spacer(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 0, 28, 28),
+                  child: GlowButton(
+                    label: 'Back to workout',
+                    icon: Icons.arrow_back_rounded,
+                    expanded: false,
+                    height: 50,
+                    onPressed: () => _back(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final guide = guideForExercise(exercise.id, exercise.name);
     return Scaffold(
       backgroundColor: c.bg,
       body: VxBackground(
+        ambient: true,
+        limeOpacity: c.isDark ? 0.07 : 0.14,
         child: SafeArea(
-          child: Stack(
+          bottom: false,
+          child: Column(
             children: [
-              Positioned(
-                left: 12,
-                top: 8,
-                child: VxIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: 'Back',
-                  onTap: () => context.canPop() ? context.pop() : context.go('/workouts'),
-                ),
+              VxSubHeader(
+                overline: 'Exercise guide',
+                title: exercise.name,
+                subtitle: 'Steps, form cues & video tutorials',
+                onBack: () => _back(context),
               ),
-              Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(28, 72, 28, 32),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 96,
-                        height: 96,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: c.lime.withValues(alpha: c.isDark ? 0.12 : 0.2),
-                          border: Border.all(color: c.lime.withValues(alpha: 0.35)),
+              Expanded(
+                child: ListView(
+                  physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                  padding: EdgeInsets.fromLTRB(20, 14, 20, 28 + MediaQuery.paddingOf(context).bottom),
+                  children: [
+                    // Hero photo.
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(26),
+                      child: SizedBox(
+                        height: 210,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            VxImage(exercise.image),
+                            IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.black.withValues(alpha: 0.16),
+                                      Colors.black.withValues(alpha: 0.10),
+                                      Colors.black.withValues(alpha: 0.86),
+                                    ],
+                                    stops: const [0.0, 0.42, 1.0],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              left: 14,
+                              top: 14,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.52),
+                                  borderRadius: BorderRadius.circular(100),
+                                  border: Border.all(color: Vx.lime.withValues(alpha: 0.5)),
+                                ),
+                                child: const Text(
+                                  'GUIDED DEMO COMING SOON',
+                                  style: TextStyle(
+                                    fontFamily: 'Manrope',
+                                    fontSize: 9.2,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.1,
+                                    color: Vx.lime,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              left: 16,
+                              right: 16,
+                              bottom: 14,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    exercise.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: 'Sora',
+                                      fontSize: 23,
+                                      height: 1.1,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.5,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    exercise.muscles.map((m) => m.label).join(' · '),
+                                    style: TextStyle(
+                                      fontFamily: 'Manrope',
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white.withValues(alpha: 0.78),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        child: Icon(Icons.motion_photos_on_rounded, size: 42, color: c.isDark ? Vx.lime : c.limeInk),
                       ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'Guided demo coming soon',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontFamily: 'Sora', fontSize: 22, fontWeight: FontWeight.w800, color: c.textPrimary, letterSpacing: -0.3),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        exercise == null
-                            ? 'The animated trainer demonstration for this exercise is still in production.'
-                            : '${exercise.name} is in your workout, but its animated trainer demonstration is still in production. Follow the written steps below for now.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontFamily: 'Manrope', fontSize: 13.5, height: 1.5, color: c.textSecondary),
-                      ),
-                      if (exercise != null && exercise.steps.isNotEmpty) ...[
-                        const SizedBox(height: 22),
-                        VxPanel(
-                          radius: 22,
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              for (var i = 0; i < exercise.steps.length; i++) ...[
-                                if (i > 0) const SizedBox(height: 12),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      width: 22,
-                                      height: 22,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(color: c.surfaceHigh, shape: BoxShape.circle, border: Border.all(color: c.stroke)),
-                                      child: Text(
-                                        '${i + 1}',
-                                        style: TextStyle(fontFamily: 'Sora', fontSize: 10.5, fontWeight: FontWeight.w700, color: c.textSecondary),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      '${exercise.name} is in your workout. Its animated trainer demo is still in production — use the written steps, coaching cues and video tutorials below to train it safely today.',
+                      style: TextStyle(fontFamily: 'Manrope', fontSize: 13, height: 1.5, color: c.textSecondary),
+                    ),
+                    const SizedBox(height: 22),
+                    const _SectionTitle(overline: 'STEP BY STEP', title: 'How to perform it'),
+                    const SizedBox(height: 12),
+                    VxPanel(
+                      radius: 24,
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < exercise.steps.length; i++)
+                            Padding(
+                              padding: EdgeInsets.only(bottom: i == exercise.steps.length - 1 ? 12 : 16),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 26,
+                                    height: 26,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: c.lime.withValues(alpha: c.isDark ? 0.16 : 0.24),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: c.lime.withValues(alpha: 0.4)),
+                                    ),
+                                    child: Text(
+                                      '${i + 1}',
+                                      style: TextStyle(
+                                        fontFamily: 'Sora',
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: c.isDark ? Vx.lime : c.limeInk,
                                       ),
                                     ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(exercise.steps[i], style: TextStyle(fontFamily: 'Manrope', fontSize: 13, height: 1.5, color: c.textPrimary)),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Text(
+                                        exercise.steps[i],
+                                        style: TextStyle(fontFamily: 'Manrope', fontSize: 13.2, height: 1.5, color: c.textPrimary),
+                                      ),
                                     ),
-                                  ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: c.isDark
+                              ? [Vx.cyan.withValues(alpha: 0.14), const Color(0xFF10141D)]
+                              : [Vx.cyan.withValues(alpha: 0.16), Colors.white],
+                        ),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: Vx.cyan.withValues(alpha: 0.28)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(color: Vx.cyan.withValues(alpha: 0.16), shape: BoxShape.circle),
+                            child: Icon(Icons.tips_and_updates_outlined, size: 19, color: c.isDark ? Vx.cyan : const Color(0xFF0B7E99)),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'COACH\'S TIP',
+                                  style: TextStyle(
+                                    fontFamily: 'Manrope',
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.3,
+                                    color: c.isDark ? Vx.cyan : const Color(0xFF0B7E99),
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  exercise.tip,
+                                  style: TextStyle(fontFamily: 'Manrope', fontSize: 13, height: 1.5, color: c.textPrimary),
                                 ),
                               ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    const _SectionTitle(overline: 'TARGETS & GEAR', title: 'What it works'),
+                    const SizedBox(height: 12),
+                    VxPanel(
+                      radius: 24,
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'MUSCLES WORKED',
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.3,
+                              color: c.textTertiary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final muscle in exercise.muscles) VxPill(label: muscle.label, dense: true, color: c.lime),
                             ],
                           ),
-                        ),
-                      ],
-                      const SizedBox(height: 22),
-                      GlowButton(
-                        label: 'Back to workout',
-                        icon: Icons.arrow_back_rounded,
-                        expanded: false,
-                        height: 50,
-                        onPressed: () => context.canPop() ? context.pop() : context.go('/workouts'),
+                          const SizedBox(height: 16),
+                          Text(
+                            'EQUIPMENT',
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.3,
+                              color: c.textTertiary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final gear in exercise.equipment) VxPill(label: gear.label, dense: true, color: Vx.cyan),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 26),
+                    LearnMoreSection(guide: guide),
+                    const SizedBox(height: 12),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 12 + MediaQuery.paddingOf(context).bottom),
+                child: GlowButton(
+                  label: 'Back to workout',
+                  icon: Icons.arrow_back_rounded,
+                  height: 52,
+                  onPressed: () => _back(context),
                 ),
               ),
             ],

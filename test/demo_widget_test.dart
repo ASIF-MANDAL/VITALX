@@ -8,6 +8,7 @@ import 'package:vitalx/core/theme/app_theme.dart';
 import 'package:vitalx/data/demo/demo_prefs.dart';
 import 'package:vitalx/data/demo/exercise_demo.dart';
 import 'package:vitalx/data/demo/exercise_demos.dart';
+import 'package:vitalx/data/guides/exercise_guides.dart';
 import 'package:vitalx/data/seed/seed_exercises.dart';
 import 'package:vitalx/data/services/local_store.dart';
 import 'package:vitalx/features/exercise_demo/exercise_demo_screen.dart';
@@ -378,21 +379,42 @@ void main() {
     await _disposeApp(tester, container, router);
   });
 
-  testWidgets('unmapped exercises show an explicit coming-soon state with written steps', (tester) async {
+  testWidgets('unmapped exercises open a full written + video exercise guide', (tester) async {
     await _setPhoneSurface(tester);
     final store = await _openStore(tester);
     final container = _containerFor(store);
     final router = await _pumpRouted(tester, container, '/exercises/gobletSquat');
 
-    expect(find.text('Guided demo coming soon'), findsOneWidget);
+    // Guide shell: header, coming-soon badge for the trainer demo, no trainer.
+    expect(find.text('EXERCISE GUIDE'), findsOneWidget);
+    expect(find.text('Goblet Squat'), findsWidgets);
+    expect(find.text('GUIDED DEMO COMING SOON'), findsOneWidget);
     expect(find.textContaining('Goblet Squat is in your workout'), findsOneWidget);
     expect(find.byType(TrainerStage), findsNothing);
     expect(find.byType(MuscleMapView), findsNothing);
 
+    // Written steps come straight from the seed library.
     final exercise = exerciseSeedMap['gobletSquat']!;
     expect(exercise.steps, isNotEmpty);
     expect(find.text(exercise.steps.first), findsOneWidget);
 
+    // Further down: the coach's tip, then video tutorials and written guides.
+    final list = find.byType(ListView).first;
+    await tester.dragUntilVisible(find.text('COACH\'S TIP'), list, const Offset(0, -200));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text(exercise.tip), findsOneWidget);
+
+    await tester.dragUntilVisible(find.text('WATCH & LEARN'), list, const Offset(0, -260));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('WATCH & LEARN'), findsOneWidget);
+    final guide = guideForExercise('gobletSquat', 'Goblet Squat');
+    expect(guide.video, isNotNull);
+    expect(guide.video!.watchUrl, startsWith('https://www.youtube.com/watch?v='));
+    expect(find.text('VIDEO TUTORIAL · YOUTUBE'), findsOneWidget);
+    expect(find.text('MORE VIDEOS'), findsOneWidget);
+    expect(find.text('WRITTEN GUIDES'), findsOneWidget);
+
+    // The sticky back button always returns to the workout.
     await tester.tap(find.text('Back to workout'));
     await _advance(tester, 2);
     expect(find.text('workouts-stub'), findsOneWidget);

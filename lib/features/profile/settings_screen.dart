@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/app_info.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/external_links.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/pressable.dart';
@@ -297,6 +299,77 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 18),
 
+                    // ── Support & legal ──
+                    _SectionLabel('Support & legal'),
+                    VxPanel(
+                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+                      child: Column(
+                        children: [
+                          _ActionTile(
+                            icon: Icons.star_border_rounded,
+                            color: Vx.amber,
+                            title: 'Rate VITALX',
+                            subtitle: 'Open the Play Store listing and leave a rating',
+                            onTap: () => openExternalUrl(
+                              context,
+                              AppInfo.playStoreUrl,
+                              failureMessage: 'Could not open the Play Store.',
+                            ),
+                          ),
+                          _TileDivider(color: c.stroke),
+                          _ActionTile(
+                            icon: Icons.ios_share_rounded,
+                            color: Vx.cyan,
+                            title: 'Share VITALX',
+                            subtitle: 'Send the app link to a training partner',
+                            onTap: () => sharePlainText(context, AppInfo.shareAppText, subject: 'Train with me on ${AppInfo.name}'),
+                          ),
+                          _TileDivider(color: c.stroke),
+                          _ActionTile(
+                            icon: Icons.privacy_tip_outlined,
+                            color: Vx.lime,
+                            title: 'Privacy policy',
+                            subtitle: 'How VITALX keeps your data on this device',
+                            onTap: () => context.push('/profile/legal/privacy'),
+                          ),
+                          _TileDivider(color: c.stroke),
+                          _ActionTile(
+                            icon: Icons.gavel_rounded,
+                            color: Vx.violet,
+                            title: 'Terms of use',
+                            subtitle: 'Health disclaimer, licence and limitations',
+                            onTap: () => context.push('/profile/legal/terms'),
+                          ),
+                          _TileDivider(color: c.stroke),
+                          _ActionTile(
+                            icon: Icons.article_outlined,
+                            color: Vx.cyan,
+                            title: 'Open-source licenses',
+                            subtitle: 'Third-party packages used to build VITALX',
+                            onTap: () => showLicensePage(
+                              context: context,
+                              applicationName: AppInfo.name,
+                              applicationVersion: 'v${AppInfo.version}',
+                              applicationLegalese: '© 2026 ${AppInfo.developer}',
+                            ),
+                          ),
+                          _TileDivider(color: c.stroke),
+                          _ActionTile(
+                            icon: Icons.mail_outline_rounded,
+                            color: Vx.amber,
+                            title: 'Contact support',
+                            subtitle: AppInfo.supportEmail,
+                            onTap: () => openExternalUrl(
+                              context,
+                              AppInfo.mailtoSupport,
+                              failureMessage: 'No email app found on this device.',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+
                     // ── About ──
                     _SectionLabel('About VITALX'),
                     VxPanel(
@@ -308,7 +381,7 @@ class SettingsScreen extends ConsumerWidget {
                             children: [
                               const VxWordmark(fontSize: 16, markSize: 26),
                               const Spacer(),
-                              VxPill(label: 'v1.0.0', dense: true, color: c.cyan),
+                              VxPill(label: 'v${AppInfo.version}', dense: true, color: c.cyan),
                             ],
                           ),
                           const SizedBox(height: 12),

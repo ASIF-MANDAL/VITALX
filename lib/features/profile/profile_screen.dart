@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/external_links.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/share.dart';
 import '../../core/widgets/activity_ring.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/glass_card.dart';
@@ -23,6 +26,24 @@ import '../workouts/widgets/workout_cards.dart' show SampleBadge;
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
+
+  Future<void> _shareProfile(BuildContext context, WidgetRef ref) async {
+    final profile = ref.read(profileProvider);
+    final stats = ref.read(statsProvider);
+    final level = ref.read(levelProvider);
+    HapticFeedback.selectionClick();
+    final text = buildProfileShareText(
+      level: level.level,
+      levelTitle: level.title,
+      totalWorkouts: stats.totalWorkouts,
+      currentStreak: stats.currentStreak,
+      totalMinutes: stats.totalMinutes,
+      includeStats: profile.shareStats,
+      privateProfile: profile.privateProfile,
+      displayName: firstNameOf(profile.name),
+    );
+    await sharePlainText(context, text, subject: 'My VITALX progress');
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,10 +66,21 @@ class ProfileScreen extends ConsumerWidget {
             SectionHeader(
               overline: 'Your corner',
               title: 'Profile',
-              trailing: VxIconButton(
-                icon: Icons.settings_outlined,
-                tooltip: 'Settings',
-                onTap: () => context.push('/profile/settings'),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  VxIconButton(
+                    icon: Icons.ios_share_rounded,
+                    tooltip: 'Share progress',
+                    onTap: () => _shareProfile(context, ref),
+                  ),
+                  const SizedBox(width: 8),
+                  VxIconButton(
+                    icon: Icons.settings_outlined,
+                    tooltip: 'Settings',
+                    onTap: () => context.push('/profile/settings'),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 18),

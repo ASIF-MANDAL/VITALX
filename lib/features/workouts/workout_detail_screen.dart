@@ -624,8 +624,8 @@ class _ExerciseSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 18),
           GlowButton(
-            label: demoForExercise(prescription.exerciseId) != null ? 'Watch guided demo' : 'Guided demo coming soon',
-            icon: Icons.smart_display_rounded,
+            label: demoForExercise(prescription.exerciseId) != null ? 'Watch guided demo' : 'Open exercise guide',
+            icon: demoForExercise(prescription.exerciseId) != null ? Icons.smart_display_rounded : Icons.menu_book_rounded,
             height: 50,
             radius: 18,
             onPressed: onOpenDemo,

@@ -98,9 +98,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 
   void _openDemo(ActiveWorkoutState state) {
     final exercise = state.currentExercise;
-    if (demoForExercise(exercise.id) == null) return;
-    // Pause the session while the athlete studies the full demonstration so
-    // the timer and coach voice stay quiet.
+    // Pause the session while the athlete studies the full demonstration or
+    // exercise guide so the timer and coach voice stay quiet.
     if (!state.isPaused) ref.read(activeWorkoutProvider.notifier).togglePause();
     context.push('/exercises/${Uri.encodeComponent(exercise.id)}');
   }
@@ -471,13 +470,13 @@ class _ExerciseView extends ConsumerWidget {
                     ),
                   ),
                 ),
-                if (demo != null)
-                  Positioned(
-                    right: 12,
-                    top: 12,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
+                Positioned(
+                  right: 12,
+                  top: 12,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (demo != null) ...[
                         _HeroAction(
                           icon: Icons.replay_rounded,
                           tooltip: 'Replay demonstration',
@@ -490,14 +489,15 @@ class _ExerciseView extends ConsumerWidget {
                           onTap: onPause,
                         ),
                         const SizedBox(width: 6),
-                        _HeroAction(
-                          icon: Icons.open_in_full_rounded,
-                          tooltip: 'Open full guided demo',
-                          onTap: onOpenDemo,
-                        ),
                       ],
-                    ),
+                      _HeroAction(
+                        icon: demo != null ? Icons.open_in_full_rounded : Icons.menu_book_rounded,
+                        tooltip: demo != null ? 'Open full guided demo' : 'Open exercise guide',
+                        onTap: onOpenDemo,
+                      ),
+                    ],
                   ),
+                ),
                 Positioned(
                   left: 18,
                   right: 18,

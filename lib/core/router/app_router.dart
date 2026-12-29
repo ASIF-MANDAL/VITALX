@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/achievements/achievements_screen.dart';
 import '../../features/exercise_demo/exercise_demo_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/legal/legal_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/profile/edit_profile_screen.dart';
 import '../../features/profile/history_screen.dart';
@@ -20,6 +21,7 @@ import '../../features/workouts/saved_workouts_screen.dart';
 import '../../features/workouts/workout_complete_screen.dart';
 import '../../features/workouts/workout_detail_screen.dart';
 import '../../features/workouts/workouts_screen.dart';
+import '../../data/legal/legal_docs.dart';
 import '../../state/actions.dart';
 import '../../state/providers.dart';
 
@@ -129,6 +131,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile/history',
         builder: (context, state) => const HistoryScreen(),
+      ),
+      GoRoute(
+        path: '/profile/legal/:doc',
+        builder: (context, state) => LegalScreen(
+          document: legalDocumentById(state.pathParameters['doc']!) ?? privacyPolicy,
+        ),
       ),
     ],
   );
