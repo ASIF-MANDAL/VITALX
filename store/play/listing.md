@@ -12,7 +12,7 @@ Everything needed to fill in the Google Play Console **Main store listing**, **D
 | Privacy policy | `https://asif-mandal.github.io/VITALX/privacy.html` |
 | Package id | `com.asifmandal.vitalx` |
 | Version | `1.0.0` (version code `1`) |
-| Price | Free, no ads, no in-app purchases |
+| Price | Free, contains ads, one-time in-app purchase (`remove_ads`) |
 
 ---
 
@@ -21,7 +21,7 @@ Everything needed to fill in the Google Play Console **Main store listing**, **D
 ```text
 Train with intent. Track your evolution.
 
-VITALX is a premium, offline-first fitness app that turns your phone into a personal training studio. Follow personalised workout plans, learn every movement with guided trainer demonstrations and video tutorials, and watch your progress build day after day — all without an account, ads, or an internet connection.
+VITALX is a premium, offline-first fitness app that turns your phone into a personal training studio. Follow personalised workout plans, learn every movement with guided trainer demonstrations and video tutorials, and watch your progress build day after day — with no account, no subscription, and no internet connection needed to train.
 
 BUILT FOR YOUR GOALS
 Tell VITALX your goals, experience level, available equipment and weekly schedule. The app assembles a personalised training split from a curated library of 22 programmes and 62 exercises, so every session fits your life.
@@ -49,10 +49,17 @@ TRACK YOUR EVOLUTION
 • XP, levels and unlockable achievements to keep you consistent
 
 YOUR DATA STAYS YOURS
-• Works 100% offline — no account, sign-up or login
-• No advertising, no analytics SDKs, no trackers
+• Works offline — no account, sign-up or login
+• Your training data stays on your device; no analytics or tracking SDKs
 • No access to your location, camera, contacts, photos or files
 • Android cloud backup is disabled; erase everything at any time from Settings
+
+FREE, WITH ADS YOU CONTROL
+• No ads during onboarding, during workouts, or on cold start
+• At most a small banner in the Workout Library and one post-workout interstitial per day
+• Remove ads forever with a one-time Google Play purchase — restored on any device with your Google account
+• Or watch an optional short video for 24 hours ad-free
+• Ads never load offline; every training feature works without a connection
 
 READY FOR REAL LIFE
 • Dark-first interface with a bold lime accent, plus a light theme
@@ -60,7 +67,7 @@ READY FOR REAL LIFE
 • kg / lbs and cm / inches support
 • Reminders and motivational nudges in the app
 
-Whether you train at home with bodyweight, in a hotel room with resistance bands, or in the gym with a full rack of dumbbells, VITALX gives you clear instruction, structured progress and zero distractions.
+Whether you train at home with bodyweight, in a hotel room with resistance bands, or in the gym with a full rack of dumbbells, VITALX gives you clear instruction and structured progress with zero distractions while you train.
 
 Download VITALX and start training with intent today.
 ```
@@ -94,17 +101,30 @@ The feature graphic uses `01-home.png` inside a phone mock-up; regenerate it aft
 
 ## Data safety form answers
 
-Google Play requires these answers in **Policy → App content → Data safety**. They match the in-app Privacy Policy (`docs/privacy.html`).
+Google Play requires these answers in **Policy → App content → Data safety**. They match the in-app Privacy Policy (`docs/privacy.html`) and the Google Mobile Ads (AdMob) SDK included in the app. Re-check them against AdMob's current Data safety guidance in the Play Console before submitting, as Google occasionally updates the exact list of SDK data types.
 
 | Question | Answer |
 | --- | --- |
-| Does your app collect or share any of the required user data types? | **No** |
-| Is all of the user data collected by your app encrypted in transit? | Not applicable (no data is collected) |
-| Do you provide a way for users to request that their data is deleted? | Not applicable — all data is stored locally and can be erased in-app (Settings → Reset all data) or by uninstalling |
-| Data types collected / shared | None |
-| Data types processed on-device only (not collected) | Health & fitness (workouts, body measurements, steps), Personal info (name, age, sex, height, weight), App activity (in-app settings). These are stored only on the device and never transmitted. |
+| Does your app collect or share any of the required user data types? | **Yes** — only through the Google Mobile Ads (AdMob) SDK and Google Play Billing, as listed below. The developer does not operate a server and never receives your training data. |
+| Is all of the user data collected by your app encrypted in transit? | **Yes** — Google SDKs transmit over HTTPS/TLS. |
+| Do you provide a way for users to request that their data is deleted? | **No** (no developer-held server data to delete) — all training data is stored locally and can be erased in-app (Settings → Reset all data) or by uninstalling. Ad data is handled by Google as described in the Privacy Policy. |
 
-> Note: Android's **INTERNET** permission is **not** declared in the manifest. Opening optional third-party links (YouTube, written guides, Play Store, email) hands off to the device's browser or mail app, which operate under their own policies. VITALX itself sends no data.
+**Data types collected or shared** (all via the AdMob SDK; not user-provided; no data is combined with the user's training data):
+
+| Data type | Collected | Shared | Purposes |
+| --- | --- | --- | --- |
+| Location → Approximate location (derived from IP address) | Yes | Yes | Advertising or marketing; Analytics; Fraud prevention, security and compliance |
+| App activity → Other actions (ad impressions, clicks, video views) | Yes | Yes | Advertising or marketing; Analytics; Fraud prevention, security and compliance |
+| App info and performance → Diagnostics | Yes | Yes | Analytics; Fraud prevention, security and compliance |
+| Device or other IDs → Device or other IDs (Android advertising ID, app set ID) | Yes | Yes | Advertising or marketing; Analytics; Fraud prevention, security and compliance |
+| Financial info → Purchase history (product ID and purchase state only; payment details are handled by Google Play, never by the app) | Yes | No | App functionality |
+
+**Data types processed on-device only (not collected):** Health & fitness (workouts, body measurements, steps), Personal info (name, age, sex, height, weight), App activity (in-app settings, preferences). These are stored only on the device and never transmitted.
+
+> Notes:
+> - VITALX declares the `INTERNET` and `com.google.android.gms.permission.AD_ID` permissions for AdMob ad delivery and Google Play Billing licence/purchase checks. Training features work without a connection, ads simply do not load, and ads are never requested during onboarding, during an active workout, on cold start, while a 24-hour ad-free pass is active, or after "Remove ads forever".
+> - Where required (EEA/UK/Switzerland and applicable US state laws), Google's UMP consent form is shown before ads are requested, and an "Ad privacy options" entry appears in Settings.
+> - Opening optional third-party links (YouTube, written guides, Play Store, email) hands off to the device's browser or mail app, which operate under their own policies.
 
 ---
 
@@ -120,11 +140,11 @@ In **Policy → App content → Content rating**, choose category **Health & Fit
 | Gambling, simulated gambling | No |
 | User-generated content / social features / chat | No |
 | Shares user's current location | No |
-| Allows users to purchase digital goods | No |
+| Allows users to purchase digital goods | **Yes** — one-time "Remove ads forever" purchase via Google Play Billing |
 | Unrestricted internet access | **No** — the app has no web browser or embedded web view; optional links open externally |
 | Misc: Health/medical content | **Yes** — general fitness exercise instructions with health disclaimer. Not a medical device, no diagnosis or treatment claims |
 
-Expected rating: **Everyone / 3+ / PEGI 3**.
+Expected rating: **Everyone / 3+ / PEGI 3** (IARC may adjust the badge for apps that contain ads).
 
 ---
 
@@ -132,16 +152,29 @@ Expected rating: **Everyone / 3+ / PEGI 3**.
 
 | Section | Answer |
 | --- | --- |
-| Ads | No, the app does not contain ads |
+| Ads | **Yes**, the app contains ads — Google AdMob banner (Workout Library only), capped post-workout interstitial (max 1/day), opt-in rewarded video |
 | App access | All functionality available without special access (no login) |
 | Content guidelines | No user-generated content, no news, no COVID-19 contact tracing |
 | Target audience | 13+ (general fitness audience; not designed for children) |
 | Financial features | None |
-| Health apps declaration | Health & Fitness → **Fitness** (not medical; no health data collected or shared) |
-| Data deletion | Users can delete all data in-app: Settings → Reset all data; uninstalling removes everything |
+| Health apps declaration | Health & Fitness → **Fitness** (not medical; training data stays on-device, never transmitted) |
+| Data deletion | Users can delete all app data in-app: Settings → Reset all data; uninstalling removes everything except a "Remove ads forever" purchase, which stays with their Google Play account |
 | Government apps | No |
 | News apps | No |
-| Advertising ID | Not used |
+| Advertising ID | **Used** — `com.google.android.gms.permission.AD_ID` for AdMob ad delivery and measurement (consent-gated where required) |
+
+### In-app product to create in Play Console
+
+| Field | Value |
+| --- | --- |
+| Product ID | `remove_ads` |
+| Type | One-time product (non-consumable, not a subscription) |
+| Name | `Remove ads forever` |
+| Description | `Permanently removes banner and interstitial ads from VITALX. Ad-free status follows your Google Play account and can be restored on a new device.` |
+| Price | ₹99 (India base; Google Play auto-converts for other countries) |
+| Status | Active |
+
+Before going live, add your own Google account under **Setup → License testing** so test purchases are free, then use the Settings → Ads & support panel in the installed build to test purchase, pending/cancel and Restore Purchases.
 
 ---
 
@@ -154,5 +187,6 @@ First release of VITALX!
 • Video tutorials + written guides for all 62 exercises
 • Live workout tracker with rest timer and optional voice coach
 • Offline progress analytics, body check-ins and achievements
-• Private by design: no account, no ads, no tracking
+• No account, no tracking — training data stays on your device
+• No ads during onboarding or workouts; remove ads forever or watch a video for 24h ad-free
 ```

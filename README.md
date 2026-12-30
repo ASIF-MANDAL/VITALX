@@ -11,16 +11,17 @@ A local-first Flutter training app featuring personalized workouts, guided 3D-re
 - **Active Workout Mode** — Live session timer, set tracking, rest countdown, integrated trainer preview, optional TTS coach voice cues (`flutter_tts`), pause/resume, and partial-session saving.
 - **Progress, Body Tracking & Gamification** — Streaks, weekly volume/minutes charts (`fl_chart`), PRs, weight & body measurements history, goals, XP levels, and achievements.
 - **Sharing & Legal** — Share workout/profile summaries from the app (honouring the "Include stats" and "Private profile" settings), plus offline Privacy Policy and Terms screens, open-source licences and support contact in Settings.
-- **Local Persistence** — Offline-first storage via Hive (`local_store.dart`), no `INTERNET` permission and Android cloud backup disabled; dark and light themes with `Sora` and `Manrope` typography.
+- **Local Persistence** — Offline-first storage via Hive (`local_store.dart`) and Android cloud backup disabled; dark and light themes with `Sora` and `Manrope` typography. Every training feature works without a connection.
+- **Monetisation (optional, removable)** — Google AdMob banner (Workout Library only), capped post-workout interstitial (max 1/day) and opt-in rewarded video for a 24-hour ad-free pass; one-time Play Billing purchase `remove_ads` ("Remove ads forever") with Restore Purchases and Google UMP consent. No ads during onboarding, active workouts or cold start; ads never block training offline. All IDs and rules live in `lib/core/monetization_config.dart` — currently Google's official test IDs, to be replaced with real AdMob IDs before publishing. See [`docs/PLAY_STORE_RELEASE.md`](docs/PLAY_STORE_RELEASE.md#monetisation-setup-admob--play-billing).
 
 ## Project Structure
 
 ```text
 lib/
-  core/        Theme, router (go_router), app info, external links, share helpers, formatting, stats, gamification, shared widgets
-  data/        Models, Hive local store, seeded workouts/exercises, demo library & poses, exercise guides, legal docs
-  features/    Home, Onboarding, Workouts, Exercise Demo, Progress, Achievements, Profile, Legal
-  state/       Riverpod providers, active workout controller, session actions
+  core/        Theme, router (go_router), app info, monetization config, external links, share helpers, formatting, stats, gamification, shared widgets
+  data/        Models, Hive local store, AdMob & Play Billing services, seeded workouts/exercises, demo library & poses, exercise guides, legal docs
+  features/    Home, Onboarding, Workouts, Exercise Demo, Progress, Achievements, Profile, Monetization (ad-free panel), Legal
+  state/       Riverpod providers, active workout controller, monetization providers, session actions
 assets/
   fonts/       Sora & Manrope TTF fonts
   images/      Workout & coaching photography

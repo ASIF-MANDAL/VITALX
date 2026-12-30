@@ -81,12 +81,12 @@ Copy-Item build\app\outputs\bundle\release\app-release.aab dist\VITALX-release.a
 Copy-Item build\app\outputs\flutter-apk\app-release.apk dist\VITALX-release.apk -Force
 ```
 
-Expected result: `dist\VITALX-release.aab` (~84 MB) and `dist\VITALX-release.apk` (~88 MB), both signed by the upload key, package `com.asifmandal.vitalx`, version `1.0.0 (1)`.
+Expected result: `dist\VITALX-release.aab` (~90 MB) and `dist\VITALX-release.apk` (~92 MB), both signed by the upload key, package `com.asifmandal.vitalx`, version `1.0.0 (1)`.
 
 Quick sanity checks:
 
 ```powershell
-# Manifest: no INTERNET permission, no unexpected permissions
+# Manifest: INTERNET + AD_ID declared (AdMob & Play Billing); no unexpected permissions
 & "C:\src\Android\Sdk\build-tools\36.0.0\aapt2.exe" dump badging dist\VITALX-release.apk | Select-String "package:|uses-permission|sdkVersion"
 
 # Sideload onto an emulator/device to smoke-test the exact release binary
@@ -102,6 +102,49 @@ python tool\make_store_assets.py     # feature graphic (uses store/play/screensh
 
 ---
 
+## Monetisation setup (AdMob + Play Billing)
+
+VITALX ships with tasteful, removable ads and a one-time "Remove ads forever" purchase. Everything is wired in code; the following account/console steps are required before the public release.
+
+### How ads and the purchase behave
+
+| Placement | Rule |
+| --- | --- |
+| Onboarding, active workout, cold start | **Never any ads** |
+| Banner | One anchored adaptive banner at the end of the Workout Library list only |
+| Interstitial | At most **one per local calendar day**, shown only when leaving the completion screen after a finished workout; failure never blocks leaving |
+| Rewarded video | User-initiated from Settings → Ads & support; finishing it grants/extending a **24-hour ad-free pass** |
+| Remove ads forever | One-time Play Billing product `remove_ads` (₹99 base); hides banner + interstitial permanently, Restore Purchases available, synced silently from Play on launch |
+| Offline | All training features work; ads simply do not load; consent/billing failures fail closed |
+| Consent | Google UMP consent form runs only after onboarding is complete, before any ad request; "Ad privacy options" appears in Settings where required |
+
+Monetisation state lives in its own Hive box (`vitalx_monetization`), so **Settings → Reset all data** never revokes a paid entitlement or resets the daily cap. The paid entitlement is also re-checked with Google Play on launch/restore.
+
+### 1. AdMob (linked to your AdSense account)
+
+1. Sign in at <https://admob.google.com> with the same Google account as AdSense (`pub-5827356003240919`), complete payments profile/tax info (needed before payouts; $100 payout threshold).
+2. **Apps → Add app → Android**, choose "Is your app listed on a supported app store?" → **No** (until the Play listing exists), app name `VITALX`, package `com.asifmandal.vitalx`.
+3. Create three **ad units** under the app: one **Banner**, one **Interstitial**, one **Rewarded**. Note the App ID (`ca-app-pub-…~…`) and the three ad unit IDs (`ca-app-pub-…/…`).
+4. Paste them into `lib/core/monetization_config.dart` (`admobAppId`, `bannerAdUnitId`, `interstitialAdUnitId`, `rewardedAdUnitId`) and set `usingTestAds = false`.
+5. Update the `com.google.android.gms.ads.APPLICATION_ID` meta-data in `android/app/src/main/AndroidManifest.xml` to the **same real App ID**.
+6. Create an `ads.txt` entry once AdMob asks for it (AdMob → app settings → `ads.txt` snippet on your domain; the app's GitHub Pages site is `https://asif-mandal.github.io/VITALX/`, so host `ads.txt` at `docs/ads.txt` if AdMob lists that domain).
+7. In AdMob → **Privacy & messaging**, create and publish the GDPR (and US states) messages so the UMP consent form can appear.
+
+> ⚠️ Until real IDs are in place the app uses **Google's official test IDs** (safe to click, no revenue). Never publish to Play with test IDs.
+
+### 2. Play Console — in-app product and billing
+
+1. You need a Play Console **payments / merchant profile** (Play Console → Setup → Payments profile) before paid products can go live. In India, complete the required tax/payment details.
+2. After the app exists in Play Console: **Monetise → Products → In-app products → Create product**:
+   - Product ID: `remove_ads`
+   - Name: `Remove ads forever`
+   - Description: `Permanently removes banner and interstitial ads from VITALX. Ad-free status follows your Google Play account and can be restored on a new device.`
+   - Price: ₹99 (base; Google converts for other countries), status **Active**.
+3. **Setup → License testing**: add your own Google account (and any testers) so test purchases are free. Test: buy → panel switches to "Ad-free forever"; cancel → toast; Restore Purchases on a fresh install → entitlement returns.
+4. Upload at least one build to a testing track (the product ID must exist in the app's Play listing) before testing billing on a device.
+
+---
+
 ## 4. Create the app in Google Play Console
 
 1. Sign in at <https://play.google.com/console> with the Google account for `asifmandal67@gmail.com` and enroll as a developer if you have not already (one-time fee).
@@ -114,19 +157,20 @@ python tool\make_store_assets.py     # feature graphic (uses store/play/screensh
 3. **Set up your app → App content** — answer using the tables in `store/play/listing.md`:
    - Privacy policy: `https://asif-mandal.github.io/VITALX/privacy.html`
    - App access: all functionality available without special access
-   - Ads: no ads
-   - Content rating: complete the questionnaire (Health & Fitness → expected Everyone / 3+)
+   - Ads: **Yes, the app contains ads** (Google AdMob)
+   - Content rating: complete the questionnaire — answer "Allows users to purchase digital goods: Yes" (Health & Fitness → expected Everyone / 3+)
    - Target audience: 13+ (do not target children)
-   - Data safety: **does not collect or share user data**; processed on-device only; no encryption question applies; deletion available in-app (Settings → Reset all data)
+   - Data safety: **Yes, collects/shares the AdMob SDK data types listed in `store/play/listing.md`** (approximate location, device/advertising IDs, diagnostics, ad interactions — shared for advertising, analytics and fraud prevention; encrypted in transit; purchase history for app functionality); training data stays on-device; deletion available in-app (Settings → Reset all data)
    - Health apps: Health & Fitness → Fitness, not medical
    - Government apps / News apps / Financial features: No
-   - Advertising ID: not used
+   - Advertising ID: **used** (`com.google.android.gms.permission.AD_ID`) for AdMob
 4. **Grow → Store presence → Main store listing**: paste the title, short description and full description from `store/play/listing.md`; upload:
    - App icon: `store/play/icon-512.png`
    - Feature graphic: `store/play/feature-graphic-1024x500.png`
    - Phone screenshots (in order): `01-home.png`, `02-workouts.png`, `03-guided-demo.png`, `04-watch-and-learn.png`, `05-exercise-guide.png`, `06-active-workout.png`, `07-progress.png`, `08-profile.png`
-5. **Release → Testing → Internal testing** (recommended first): create a release, upload `dist/VITALX-release.aab`, add your own email as a tester, roll out, install from the opt-in link and do a final walkthrough on a real device.
-6. **Release → Production**: create a release, upload `dist/VITALX-release.aab`, use the "What's new" text from `store/play/listing.md`, select countries, and roll out. First-time apps may take a few days for review.
+5. **Monetise → Products → In-app products**: create `remove_ads` (see "Monetisation setup" above), and add testers in **Setup → License testing**.
+6. **Release → Testing → Internal testing** (recommended first): create a release, upload `dist/VITALX-release.aab`, add your own email as a tester, roll out, install from the opt-in link and do a final walkthrough on a real device — including a test purchase and Restore Purchases.
+7. **Release → Production**: create a release, upload `dist/VITALX-release.aab`, use the "What's new" text from `store/play/listing.md`, select countries, and roll out. First-time apps may take a few days for review.
 
 > When asked about **Play App Signing**, accept it (default). Google holds the app signing key; this project's keystore is the upload key.
 
@@ -150,16 +194,20 @@ python tool\make_store_assets.py     # feature graphic (uses store/play/screensh
 | Release signing | `android/app/build.gradle.kts` reads `android/key.properties`; upload key generated |
 | Launcher icon | Legacy icons + adaptive icon (gradient background drawable + foreground layers for all densities) |
 | Splash / launch theme | Dark `#08090D` canvas with the VITALX mark, including Android 12+ `windowSplashScreen*` attributes |
-| Android permissions | No `INTERNET`; package-visibility `<queries>` for https/mailto links, share sheet and TTS engine |
+| Android permissions | Declared: `INTERNET` and `com.google.android.gms.permission.AD_ID`; merged from Google SDKs: `ACCESS_NETWORK_STATE`, Ads Services (AD_ID/attribution/topics), `com.android.vending.BILLING`, `WAKE_LOCK`, `FOREGROUND_SERVICE`; package-visibility `<queries>` for https/mailto links, share sheet and TTS engine |
+| Monetisation | `google_mobile_ads` 9.3.0 (UMP consent, banner/interstitial/rewarded), `in_app_purchase` 3.3.2 (product `remove_ads`), all configured in `lib/core/monetization_config.dart` |
 | Backup | Android cloud backup disabled (`allowBackup="false"`) |
-| Legal | Bundled offline screens (`Privacy Policy`, `Terms of Use`) + Settings support/legal tiles |
+| Legal | Bundled offline screens (`Privacy Policy`, `Terms of Use`) + Settings support/legal tiles; public copies in `docs/` |
 | Store assets | Icon, feature graphic, 8 real 1080×2400 screenshots and full listing copy |
-| Tests | `flutter analyze` clean; full `flutter test` suite green |
+| Tests | `flutter analyze` clean; full `flutter test` suite green (including monetisation unit/widget tests with fake ad and billing services) |
+
+> **Before publishing:** replace the test AdMob IDs in `lib/core/monetization_config.dart` and `AndroidManifest.xml` with real IDs (set `usingTestAds = false`), and create the `remove_ads` in-app product in Play Console.
 
 ### Known non-blocking build notices
 
 - Gradle prints a deprecation warning about `flutter_tts` applying the Kotlin Gradle Plugin; the build succeeds and future Flutter versions may require an updated `flutter_tts` release. Check `flutter pub outdated` before major upgrades.
-- The bundle is large (~84 MB) because it embeds 84 WebP trainer sprite sheets and photography. This is fine for Play (limit is 200 MB base download); Android App Bundles deliver only the densities/assets a device needs.
+- The release build uses Google's official AdMob **test** IDs until the real ones are pasted into `lib/core/monetization_config.dart` and `AndroidManifest.xml` (see "Monetisation setup"). Test ads show a "Test Ad" label and generate no revenue.
+- The bundle is large (~90 MB) because it embeds 84 WebP trainer sprite sheets, photography and the AdMob/Play Billing SDKs. This is fine for Play (limit is 200 MB base download); Android App Bundles deliver only the densities/assets a device needs.
 - `flutter_tts` uses the device's built-in speech engine. If a device has no TTS engine installed, voice guidance silently does nothing; text cues remain on screen.
 
 ---
@@ -170,4 +218,6 @@ python tool\make_store_assets.py     # feature graphic (uses store/play/screensh
 - [ ] Keep the upload keystore + `key.properties` backed up in two places.
 - [ ] Re-check the privacy/terms pages whenever app data practices change, and update the "Last updated" date in both `lib/data/legal/legal_docs.dart` and `docs/*.html`.
 - [ ] Test the "Rate VITALX" link once the listing is live (it opens `https://play.google.com/store/apps/details?id=com.asifmandal.vitalx`).
+- [ ] Verify real AdMob ads fill (not test ads), check the UMP consent form in an EEA test location, and run a licence-tester purchase + Restore Purchases of `remove_ads`.
+- [ ] Complete AdMob payments/tax (W-8BEN / PAN) and monitor the AdSense/AdMob $100 payout threshold.
 - [ ] Spot-check a few exercise links periodically — YouTube videos can be removed by their creators; each exercise also has a "More videos" and "Written guides" search fallback.
