@@ -50,6 +50,9 @@ android {
             // Signed with the upload key when android/key.properties is present;
             // falls back to the debug key for local test builds without it.
             signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // Keep the Room/WorkManager classes that the AdMob SDK initialises
+            // reflectively so R8 release builds launch correctly.
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }

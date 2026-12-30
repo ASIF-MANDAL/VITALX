@@ -174,7 +174,7 @@ class _AdFreePanelState extends ConsumerState<AdFreePanel> {
                           ? 'Owned on this device'
                           : passActive
                               ? 'Temporary reward'
-                              : 'Optional ads · removable forever',
+                              : 'Limited ads · removable forever',
                       style: context.t.bodySmall!.copyWith(
                         fontSize: 11.3,
                         color: adsRemoved ? c.limeInk : c.textTertiary,

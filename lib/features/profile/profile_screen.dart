@@ -437,7 +437,7 @@ class ProfileScreen extends ConsumerWidget {
                       ? 'Thank you for supporting VITALX'
                       : passActive
                           ? 'Ads hidden $passLabel · manage in Settings'
-                          : 'Remove ads forever for ${MonetizationConfig.removeAdsFallbackPrice} or watch a video for 24h',
+                          : '${MonetizationConfig.removeAdsFallbackPrice} forever, or watch a video for 24h free',
                   onTap: () => context.push('/profile/settings'),
                 ),
                 _MenuTile(

@@ -196,6 +196,7 @@ Monetisation state lives in its own Hive box (`vitalx_monetization`), so **Setti
 | Splash / launch theme | Dark `#08090D` canvas with the VITALX mark, including Android 12+ `windowSplashScreen*` attributes |
 | Android permissions | Declared: `INTERNET` and `com.google.android.gms.permission.AD_ID`; merged from Google SDKs: `ACCESS_NETWORK_STATE`, Ads Services (AD_ID/attribution/topics), `com.android.vending.BILLING`, `WAKE_LOCK`, `FOREGROUND_SERVICE`; package-visibility `<queries>` for https/mailto links, share sheet and TTS engine |
 | Monetisation | `google_mobile_ads` 9.3.0 (UMP consent, banner/interstitial/rewarded), `in_app_purchase` 3.3.2 (product `remove_ads`), all configured in `lib/core/monetization_config.dart` |
+| R8 / ProGuard | `android/app/proguard-rules.pro` keeps Room/WorkManager reflective classes pulled in by the AdMob SDK so minified release builds launch correctly |
 | Backup | Android cloud backup disabled (`allowBackup="false"`) |
 | Legal | Bundled offline screens (`Privacy Policy`, `Terms of Use`) + Settings support/legal tiles; public copies in `docs/` |
 | Store assets | Icon, feature graphic, 8 real 1080×2400 screenshots and full listing copy |
