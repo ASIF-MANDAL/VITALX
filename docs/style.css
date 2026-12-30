@@ -219,8 +219,14 @@ li::marker { color: var(--lime); }
 }
 
 @media (max-width: 520px) {
-  .site-header { padding: 12px 16px; gap: 8px; }
-  .wordmark { font-size: 16px; }
-  .site-header nav { gap: 2px; }
-  .site-header nav a { padding: 6px 9px; font-size: 13px; }
+  .site-header { padding: 10px 14px; gap: 6px; }
+  .wordmark { font-size: 15px; gap: 8px; }
+  .mark { width: 24px; height: 24px; }
+  .site-header nav { gap: 0; }
+  .site-header nav a { padding: 5px 7px; font-size: 12.5px; }
+}
+
+@media (max-width: 365px) {
+  .site-header { flex-wrap: wrap; row-gap: 4px; }
+  .site-header nav { width: 100%; justify-content: space-between; }
 }
