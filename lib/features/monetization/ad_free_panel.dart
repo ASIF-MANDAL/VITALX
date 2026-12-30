@@ -106,6 +106,7 @@ class _AdFreePanelState extends ConsumerState<AdFreePanel> {
     final monetization = ref.watch(monetizationProvider);
     final store = ref.watch(monetizationStoreProvider);
     final adsUi = ref.watch(adsUiProvider);
+    final rewardedEnabled = ref.watch(rewardedAdsEnabledProvider);
     final adsRemoved = monetization.adsRemoved;
     final passActive = monetization.hasActivePassAt(now);
     final until = monetization.adFreeUntil;
@@ -134,8 +135,12 @@ class _AdFreePanelState extends ConsumerState<AdFreePanel> {
     final subtitle = adsRemoved
         ? 'Thank you for supporting VITALX. Banners and interstitials stay off on this device and restore automatically wherever you sign in to Google Play.'
         : passActive && until != null
-            ? 'Ads are hidden until ${_passEndsLabel(until, now)}. Watch another video to extend it by 24 hours, or remove ads forever.'
-            : 'VITALX is free, offline-first and private. Remove ads forever with a one-time purchase, or watch a short video for 24 hours ad-free.';
+            ? (rewardedEnabled
+                ? 'Ads are hidden until ${_passEndsLabel(until, now)}. Watch another video to extend it by 24 hours, or remove ads forever.'
+                : 'Ads are hidden until ${_passEndsLabel(until, now)}. Remove ads forever to keep them off permanently.')
+            : (rewardedEnabled
+                ? 'VITALX is free, offline-first and private. Remove ads forever with a one-time purchase, or watch a short video for 24 hours ad-free.'
+                : 'VITALX is free, offline-first and private. Remove ads forever with a one-time purchase from Google Play.');
 
     return VxPanel(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
@@ -200,15 +205,17 @@ class _AdFreePanelState extends ConsumerState<AdFreePanel> {
               loading: store.purchasing,
               onPressed: (store.purchasing || store.loading) ? null : _buy,
             ),
-            const SizedBox(height: 10),
-            GlowButton(
-              label: passActive ? 'Extend 24h with a video' : 'Watch a video · 24h ad-free',
-              icon: Icons.play_circle_outline_rounded,
-              variant: GlowButtonVariant.dark,
-              height: 50,
-              loading: _rewardBusy,
-              onPressed: _rewardBusy ? null : _watchRewarded,
-            ),
+            if (rewardedEnabled) ...[
+              const SizedBox(height: 10),
+              GlowButton(
+                label: passActive ? 'Extend 24h with a video' : 'Watch a video · 24h ad-free',
+                icon: Icons.play_circle_outline_rounded,
+                variant: GlowButtonVariant.dark,
+                height: 50,
+                loading: _rewardBusy,
+                onPressed: _rewardBusy ? null : _watchRewarded,
+              ),
+            ],
             if (!store.available && !store.loading) ...[
               const SizedBox(height: 10),
               Row(

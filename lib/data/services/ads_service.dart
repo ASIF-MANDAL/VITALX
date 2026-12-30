@@ -153,7 +153,9 @@ class AdMobService implements AdService {
 
   @override
   Future<RewardedOutcome> showRewarded() async {
-    if (!_initialized) return RewardedOutcome.unavailable;
+    if (!_initialized || !MonetizationConfig.hasRewardedAdUnit) {
+      return RewardedOutcome.unavailable;
+    }
     final loaded = Completer<RewardedAd?>();
     try {
       await RewardedAd.load(
@@ -206,7 +208,8 @@ class AdMobService implements AdService {
 
   @override
   Future<void> preloadInterstitial() async {
-    if (!_initialized || _interstitial != null || _loadingInterstitial) return;
+    if (!_initialized || !MonetizationConfig.hasInterstitialAdUnit) return;
+    if (_interstitial != null || _loadingInterstitial) return;
     _loadingInterstitial = true;
     try {
       await InterstitialAd.load(
@@ -242,7 +245,9 @@ class AdMobService implements AdService {
   @override
   Future<bool> showInterstitial() async {
     final ad = _interstitial;
-    if (ad == null || !_initialized) return false;
+    if (ad == null || !_initialized || !MonetizationConfig.hasInterstitialAdUnit) {
+      return false;
+    }
     _interstitial = null;
     final done = Completer<bool>();
     _interstitialShow = done;
@@ -265,7 +270,10 @@ class AdMobService implements AdService {
   }
 
   @override
-  Widget buildBanner({required double width}) => _AdMobBanner(width: width);
+  Widget buildBanner({required double width}) {
+    if (!MonetizationConfig.hasBannerAdUnit) return const SizedBox.shrink();
+    return _AdMobBanner(width: width);
+  }
 }
 
 /// Loads one anchored adaptive banner and shows it once filled. Fails silently

@@ -15,6 +15,11 @@ final adsServiceProvider = Provider<AdService>((ref) => createDefaultAdService()
 
 final billingServiceProvider = Provider<BillingService>((ref) => createDefaultBillingService());
 
+/// True once a Rewarded ad unit ID is configured (see
+/// `MonetizationConfig.rewardedAdUnitId`). The Settings panel hides the
+/// "watch a video" option until then so it never offers an unavailable reward.
+final rewardedAdsEnabledProvider = Provider<bool>((ref) => MonetizationConfig.hasRewardedAdUnit);
+
 // ───────────────────────────── Entitlements & caps ─────────────────────────────
 
 final monetizationProvider =

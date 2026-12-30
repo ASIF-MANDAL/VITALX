@@ -125,12 +125,14 @@ ProviderContainer makeContainer(
   LocalStore store, {
   AdService? ads,
   BillingService? billing,
+  bool rewardedEnabled = false,
 }) {
   return ProviderContainer(
     overrides: [
       storeProvider.overrideWithValue(store),
       if (ads != null) adsServiceProvider.overrideWithValue(ads),
       if (billing != null) billingServiceProvider.overrideWithValue(billing),
+      rewardedAdsEnabledProvider.overrideWithValue(rewardedEnabled),
     ],
   );
 }
@@ -323,7 +325,7 @@ void main() {
       final store = await openStore(tester);
       final ads = FakeAdService();
       final billing = FakeBillingService();
-      final container = makeContainer(store, ads: ads, billing: billing);
+      final container = makeContainer(store, ads: ads, billing: billing, rewardedEnabled: true);
       addTearDown(container.dispose);
       addTearDown(billing.dispose);
 
@@ -362,7 +364,7 @@ void main() {
       final store = await openStore(tester);
       final ads = FakeAdService(rewarded: false);
       final billing = FakeBillingService();
-      final container = makeContainer(store, ads: ads, billing: billing);
+      final container = makeContainer(store, ads: ads, billing: billing, rewardedEnabled: true);
       addTearDown(container.dispose);
       addTearDown(billing.dispose);
 
@@ -390,6 +392,35 @@ void main() {
       expect(ads.rewardedCalls, 1);
       expect(container.read(monetizationProvider).hasActivePassAt(DateTime.now()), isFalse);
       expect(find.text('Ad-free VITALX'), findsOneWidget);
+    });
+
+    testWidgets('rewarded option is hidden until a rewarded ad unit is configured', (tester) async {
+      final store = await openStore(tester);
+      final billing = FakeBillingService();
+      final container = makeContainer(store, ads: FakeAdService(), billing: billing);
+      addTearDown(container.dispose);
+      addTearDown(billing.dispose);
+
+      await container.read(adsUiProvider.notifier).ensureInitialized();
+      await container.read(monetizationStoreProvider.notifier).init();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: EdgeInsets.all(16),
+                child: AdFreePanel(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Ad-free VITALX'), findsOneWidget);
+      expect(find.text('Watch a video · 24h ad-free'), findsNothing);
+      expect(find.text('Extend 24h with a video'), findsNothing);
+      expect(find.textContaining('watch a short video'), findsNothing);
     });
 
     testWidgets('buying remove ads switches the panel to the owned state', (tester) async {

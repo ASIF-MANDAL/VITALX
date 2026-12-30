@@ -124,13 +124,13 @@ Monetisation state lives in its own Hive box (`vitalx_monetization`), so **Setti
 
 1. Sign in at <https://admob.google.com> with the same Google account as AdSense (`pub-5827356003240919`), complete payments profile/tax info (needed before payouts; $100 payout threshold).
 2. **Apps → Add app → Android**, choose "Is your app listed on a supported app store?" → **No** (until the Play listing exists), app name `VITALX`, package `com.asifmandal.vitalx`.
-3. Create three **ad units** under the app: one **Banner**, one **Interstitial**, one **Rewarded**. Note the App ID (`ca-app-pub-…~…`) and the three ad unit IDs (`ca-app-pub-…/…`).
-4. Paste them into `lib/core/monetization_config.dart` (`admobAppId`, `bannerAdUnitId`, `interstitialAdUnitId`, `rewardedAdUnitId`) and set `usingTestAds = false`.
+3. Create three **ad units** under the app: one **Banner**, one **Interstitial**, one **Rewarded**.
+4. Paste the App ID (`ca-app-pub-…~…`) and three ad unit IDs (`ca-app-pub-…/…`) into `lib/core/monetization_config.dart` (`admobAppId`, `bannerAdUnitId`, `interstitialAdUnitId`, `rewardedAdUnitId`).
 5. Update the `com.google.android.gms.ads.APPLICATION_ID` meta-data in `android/app/src/main/AndroidManifest.xml` to the **same real App ID**.
 6. Create an `ads.txt` entry once AdMob asks for it (AdMob → app settings → `ads.txt` snippet on your domain; the app's GitHub Pages site is `https://asif-mandal.github.io/VITALX/`, so host `ads.txt` at `docs/ads.txt` if AdMob lists that domain).
 7. In AdMob → **Privacy & messaging**, create and publish the GDPR (and US states) messages so the UMP consent form can appear.
 
-> ⚠️ Until real IDs are in place the app uses **Google's official test IDs** (safe to click, no revenue). Never publish to Play with test IDs.
+> ✅ **Configured in this repository:** real production IDs for App ID `ca-app-pub-5827356003240919~3527438469`, Banner `/6550078275`, Interstitial `/7821906691` and Rewarded `/3043600619` (all under AdSense publisher `pub-5827356003240919`). No test ad unit IDs remain in the app. Never click your own live ads — use Google's test device / AdMob test ads if you need to exercise an ad unit manually.
 
 ### 2. Play Console — in-app product and billing
 
@@ -195,19 +195,19 @@ Monetisation state lives in its own Hive box (`vitalx_monetization`), so **Setti
 | Launcher icon | Legacy icons + adaptive icon (gradient background drawable + foreground layers for all densities) |
 | Splash / launch theme | Dark `#08090D` canvas with the VITALX mark, including Android 12+ `windowSplashScreen*` attributes |
 | Android permissions | Declared: `INTERNET` and `com.google.android.gms.permission.AD_ID`; merged from Google SDKs: `ACCESS_NETWORK_STATE`, Ads Services (AD_ID/attribution/topics), `com.android.vending.BILLING`, `WAKE_LOCK`, `FOREGROUND_SERVICE`; package-visibility `<queries>` for https/mailto links, share sheet and TTS engine |
-| Monetisation | `google_mobile_ads` 9.3.0 (UMP consent, banner/interstitial/rewarded), `in_app_purchase` 3.3.2 (product `remove_ads`), all configured in `lib/core/monetization_config.dart` |
+| Monetisation | `google_mobile_ads` 9.3.0 (UMP consent, real AdMob banner/interstitial/rewarded units), `in_app_purchase` 3.3.2 (product `remove_ads`), all configured in `lib/core/monetization_config.dart` |
 | R8 / ProGuard | `android/app/proguard-rules.pro` keeps Room/WorkManager reflective classes pulled in by the AdMob SDK so minified release builds launch correctly |
 | Backup | Android cloud backup disabled (`allowBackup="false"`) |
 | Legal | Bundled offline screens (`Privacy Policy`, `Terms of Use`) + Settings support/legal tiles; public copies in `docs/` |
 | Store assets | Icon, feature graphic, 8 real 1080×2400 screenshots and full listing copy |
 | Tests | `flutter analyze` clean; full `flutter test` suite green (including monetisation unit/widget tests with fake ad and billing services) |
 
-> **Before publishing:** replace the test AdMob IDs in `lib/core/monetization_config.dart` and `AndroidManifest.xml` with real IDs (set `usingTestAds = false`), and create the `remove_ads` in-app product in Play Console.
+> **Before publishing:** real AdMob IDs and the manifest App ID are already wired; create the `remove_ads` in-app product in Play Console and add yourself as a licence tester.
 
 ### Known non-blocking build notices
 
 - Gradle prints a deprecation warning about `flutter_tts` applying the Kotlin Gradle Plugin; the build succeeds and future Flutter versions may require an updated `flutter_tts` release. Check `flutter pub outdated` before major upgrades.
-- The release build uses Google's official AdMob **test** IDs until the real ones are pasted into `lib/core/monetization_config.dart` and `AndroidManifest.xml` (see "Monetisation setup"). Test ads show a "Test Ad" label and generate no revenue.
+- The release build uses the real AdMob production IDs (`lib/core/monetization_config.dart` + `AndroidManifest.xml`). Real ads only fill with network access and are subject to AdMob's fill rate; offline, the banner collapses and interstitial/rewarded simply stay unavailable.
 - The bundle is large (~90 MB) because it embeds 84 WebP trainer sprite sheets, photography and the AdMob/Play Billing SDKs. This is fine for Play (limit is 200 MB base download); Android App Bundles deliver only the densities/assets a device needs.
 - `flutter_tts` uses the device's built-in speech engine. If a device has no TTS engine installed, voice guidance silently does nothing; text cues remain on screen.
 
@@ -219,6 +219,6 @@ Monetisation state lives in its own Hive box (`vitalx_monetization`), so **Setti
 - [ ] Keep the upload keystore + `key.properties` backed up in two places.
 - [ ] Re-check the privacy/terms pages whenever app data practices change, and update the "Last updated" date in both `lib/data/legal/legal_docs.dart` and `docs/*.html`.
 - [ ] Test the "Rate VITALX" link once the listing is live (it opens `https://play.google.com/store/apps/details?id=com.asifmandal.vitalx`).
-- [ ] Verify real AdMob ads fill (not test ads), check the UMP consent form in an EEA test location, and run a licence-tester purchase + Restore Purchases of `remove_ads`.
+- [ ] Verify real AdMob ads fill on a Play-installed build, check the UMP consent form in an EEA test location, and run a licence-tester purchase + Restore Purchases of `remove_ads`.
 - [ ] Complete AdMob payments/tax (W-8BEN / PAN) and monitor the AdSense/AdMob $100 payout threshold.
 - [ ] Spot-check a few exercise links periodically — YouTube videos can be removed by their creators; each exercise also has a "More videos" and "Written guides" search fallback.

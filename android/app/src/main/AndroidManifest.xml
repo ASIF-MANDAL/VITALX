@@ -10,12 +10,11 @@
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:fullBackupContent="false">
-        <!-- Google test App ID while MonetizationConfig.usingTestAds is true.
-             Replace with the real AdMob App ID before publishing (must match
-             MonetizationConfig.admobAppId in lib/core/monetization_config.dart). -->
+        <!-- Real AdMob App ID (must match MonetizationConfig.admobAppId in
+             lib/core/monetization_config.dart). -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-5827356003240919~3527438469" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

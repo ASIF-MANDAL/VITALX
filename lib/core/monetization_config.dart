@@ -1,30 +1,44 @@
 /// Central place for every monetisation identifier and rule.
 ///
-/// ── Before publishing to Google Play ─────────────────────────────────────────
-/// 1. Create an AdMob account linked to AdSense publisher
-///    `pub-5827356003240919` and register the Android app
-///    `com.asifmandal.vitalx`.
-/// 2. Replace the four Google **test** IDs below with the real AdMob App ID and
-///    ad unit IDs, and update the `com.google.android.gms.ads.APPLICATION_ID`
-///    meta-data in `android/app/src/main/AndroidManifest.xml` to the same App
-///    ID. While these test IDs are in use, ads are Google's official test ads
-///    (safe to click, no revenue).
-/// 3. In Play Console → Monetise → Products → In-app products, create a
-///    one-time, non-consumable product with ID `remove_ads` priced at ₹99.
-///    Add yourself as a licence tester to try the purchase flow.
+/// ── Current AdMob setup ─────────────────────────────────────────────────────
+/// The App ID and Banner unit below are the real production IDs from the AdMob
+/// account linked to AdSense publisher `pub-5827356003240919` for the Android
+/// app `com.asifmandal.vitalx`.
+///
+/// All three ad formats are live production units for the same AdMob app:
+///   • Banner — anchored adaptive banner at the end of the Workout Library only.
+///   • Interstitial — at most one per local calendar day, shown only when
+///     leaving a finished workout's completion screen.
+///   • Rewarded — opt-in from Settings → Ads & support; finishing the video
+///     grants (or extends) a 24-hour ad-free pass.
+/// No test ad unit IDs remain in the app, so test traffic cannot leak into
+/// release builds.
+///
+/// Play Console → Monetise → Products → In-app products still needs the
+/// one-time, non-consumable product `remove_ads` priced at ₹99, and your
+/// account added under Setup → License testing to test purchases.
 /// ─────────────────────────────────────────────────────────────────────────────
 class MonetizationConfig {
   const MonetizationConfig._();
 
-  // Google's official Android test IDs (see file header).
-  static const String admobAppId = 'ca-app-pub-3940256099942544~3347511713';
-  static const String bannerAdUnitId = 'ca-app-pub-3940256099942544/9214589741';
-  static const String interstitialAdUnitId = 'ca-app-pub-3940256099942544/1033172371';
-  static const String rewardedAdUnitId = 'ca-app-pub-3940256099942544/5224354917';
+  /// Real AdMob App ID — must match the `APPLICATION_ID` meta-data in
+  /// `android/app/src/main/AndroidManifest.xml`.
+  static const String admobAppId = 'ca-app-pub-5827356003240919~3527438469';
 
-  /// True while the IDs above are Google's test IDs. Shown in debug/settings
-  /// copy only via comments — never surfaced as user-facing text.
-  static const bool usingTestAds = true;
+  /// Real AdMob Banner unit, shown only at the end of the Workout Library.
+  static const String bannerAdUnitId = 'ca-app-pub-5827356003240919/6550078275';
+
+  /// Real AdMob Interstitial unit — capped post-workout interstitial, shown
+  /// only when leaving the completion screen, at most once per local day.
+  static const String interstitialAdUnitId = 'ca-app-pub-5827356003240919/7821906691';
+
+  /// Real AdMob Rewarded unit — opt-in from Settings; finishing the video
+  /// grants (or extends) a 24-hour ad-free pass.
+  static const String rewardedAdUnitId = 'ca-app-pub-5827356003240919/3043600619';
+
+  static bool get hasBannerAdUnit => bannerAdUnitId.isNotEmpty;
+  static bool get hasInterstitialAdUnit => interstitialAdUnitId.isNotEmpty;
+  static bool get hasRewardedAdUnit => rewardedAdUnitId.isNotEmpty;
 
   /// One-time, non-consumable Play Billing product.
   static const String removeAdsProductId = 'remove_ads';
