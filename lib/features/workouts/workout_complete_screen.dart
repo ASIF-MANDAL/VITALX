@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -20,6 +21,7 @@ import '../../core/widgets/vx_background.dart';
 import '../../core/widgets/vx_logo.dart';
 import '../../data/models/achievement.dart';
 import '../../state/actions.dart';
+import '../../state/monetization_providers.dart';
 import '../../state/providers.dart';
 import '../home/home_sheets.dart' show EstimateNote;
 
@@ -34,8 +36,49 @@ class WorkoutCompleteScreen extends ConsumerStatefulWidget {
 }
 
 class _WorkoutCompleteScreenState extends ConsumerState<WorkoutCompleteScreen> {
-  void _goHome() {
-    context.go('/');
+  bool _leaving = false;
+  bool _preloadStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.completion != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _preloadInterstitialIfEligible());
+    }
+  }
+
+  /// Warms up at most one interstitial while the user reads their results, so
+  /// leaving the screen is never blocked by a network fetch.
+  void _preloadInterstitialIfEligible() {
+    if (!mounted || _preloadStarted) return;
+    final now = DateTime.now();
+    if (!ref.read(adsUiProvider).ready) return;
+    if (!ref.read(monetizationProvider.notifier).canShowInterstitialAt(now)) return;
+    _preloadStarted = true;
+    unawaited(ref.read(adsServiceProvider).preloadInterstitial());
+  }
+
+  /// Leaves the completion screen. At most one capped interstitial may run
+  /// here — never on cold start, during onboarding or inside an active workout.
+  Future<void> _goHome() async {
+    if (_leaving) return;
+    _leaving = true;
+    try {
+      if (widget.completion != null) {
+        final now = DateTime.now();
+        final adsUi = ref.read(adsUiProvider);
+        final monetization = ref.read(monetizationProvider.notifier);
+        if (adsUi.ready && monetization.canShowInterstitialAt(now)) {
+          final shown = await ref.read(adsServiceProvider).showInterstitial();
+          if (shown) monetization.markInterstitialShown(DateTime.now());
+        }
+      }
+    } catch (_) {
+      // An ad failure must never trap the user on the results screen.
+    } finally {
+      _leaving = false;
+      if (mounted) context.go('/');
+    }
   }
 
   Future<void> _shareWorkout(SessionCompletion completion) async {

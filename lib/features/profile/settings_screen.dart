@@ -17,6 +17,7 @@ import '../../data/models/enums.dart';
 import '../../data/models/user_profile.dart';
 import '../../state/actions.dart';
 import '../../state/providers.dart';
+import '../monetization/ad_free_panel.dart';
 import '../workouts/widgets/workout_cards.dart' show SampleBadge;
 
 class SettingsScreen extends ConsumerWidget {
@@ -51,6 +52,11 @@ class SettingsScreen extends ConsumerWidget {
                   physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
                   padding: EdgeInsets.fromLTRB(20, 16, 20, 36 + MediaQuery.paddingOf(context).bottom),
                   children: [
+                    // ── Ad-free & support ──
+                    _SectionLabel('Ads & support'),
+                    const AdFreePanel(),
+                    const SizedBox(height: 18),
+
                     // ── Appearance ──
                     _SectionLabel('Appearance'),
                     VxPanel(
@@ -257,7 +263,7 @@ class SettingsScreen extends ConsumerWidget {
                             icon: Icons.analytics_outlined,
                             color: c.violet,
                             title: 'Usage analytics',
-                            subtitle: 'Anonymous diagnostics — stored locally only; nothing leaves this device',
+                            subtitle: 'Stored locally only — this preference and your training data never leave the device',
                             value: profile.analytics,
                             onChanged: (v) {
                               ref.read(profileProvider.notifier).setPrivacy(analytics: v);
@@ -485,7 +491,7 @@ class SettingsScreen extends ConsumerWidget {
     final confirmed = await showVxConfirm(
       context,
       title: 'Reset everything?',
-      message: 'This permanently erases your profile, training history, saved and custom workouts, favourite exercises, body check-ins, personal records and progress. You will return to onboarding and cannot undo this.',
+      message: 'This permanently erases your profile, training history, saved and custom workouts, favourite exercises, body check-ins, personal records and progress. You will return to onboarding and cannot undo this. An ad-free purchase stays attached to your Google account.',
       confirmLabel: 'Reset all data',
       destructive: true,
       icon: Icons.restart_alt_rounded,

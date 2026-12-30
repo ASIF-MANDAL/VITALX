@@ -9,6 +9,7 @@ import '../../core/widgets/pressable.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/ui_helpers.dart';
 import '../../core/widgets/vx_background.dart';
+import '../../core/widgets/vx_banner_ad.dart';
 import '../../data/models/enums.dart';
 import '../../state/providers.dart';
 import 'widgets/workout_cards.dart';
@@ -218,9 +219,14 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, kBottomNavSpace),
                       physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                      itemCount: workouts.length,
+                      itemCount: workouts.length + 1,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
+                        // The single limited banner lives at the end of the
+                        // library, away from primary actions and off during
+                        // onboarding, active workouts, ad-free passes and after
+                        // "Remove ads forever".
+                        if (index == workouts.length) return const VxBannerAd();
                         final w = workouts[index];
                         return WorkoutTile(
                           workout: w,

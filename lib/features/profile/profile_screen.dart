@@ -18,9 +18,11 @@ import '../../core/widgets/ui_helpers.dart';
 import '../../core/widgets/vx_background.dart';
 import '../../core/widgets/vx_image.dart';
 import '../../core/widgets/vx_logo.dart';
+import '../../core/monetization_config.dart';
 import '../../data/models/enums.dart';
 import '../../data/seed/seed_exercises.dart';
 import '../../state/actions.dart';
+import '../../state/monetization_providers.dart';
 import '../../state/providers.dart';
 import '../workouts/widgets/workout_cards.dart' show SampleBadge;
 
@@ -55,6 +57,16 @@ class ProfileScreen extends ConsumerWidget {
     final unlocked = ref.watch(unlockedAchievementsProvider).length;
     final totalAchievements = ref.watch(achievementStatusesProvider).length;
     final sampled = saved.sampleSeeded && ref.watch(sessionsProvider).any((s) => s.isSample);
+    final monetization = ref.watch(monetizationProvider);
+    final now = DateTime.now();
+    final adsRemoved = monetization.adsRemoved;
+    final passActive = monetization.hasActivePassAt(now);
+    final passUntil = monetization.adFreeUntil;
+    final passLabel = passActive && passUntil != null
+        ? (passUntil.year == now.year && passUntil.month == now.month && passUntil.day == now.day
+            ? 'until ${formatTime(passUntil)}'
+            : 'until ${monthShort(passUntil)} ${passUntil.day}, ${formatTime(passUntil)}')
+        : '';
 
     return VxBackground(
       child: SafeArea(
@@ -413,6 +425,21 @@ class ProfileScreen extends ConsumerWidget {
             _MenuGroup(
               title: 'App',
               children: [
+                _MenuTile(
+                  icon: adsRemoved
+                      ? Icons.verified_rounded
+                      : passActive
+                          ? Icons.timer_rounded
+                          : Icons.workspace_premium_rounded,
+                  color: c.lime,
+                  title: adsRemoved ? 'Ad-free forever' : (passActive ? 'Ad-free pass active' : 'Go ad-free'),
+                  subtitle: adsRemoved
+                      ? 'Thank you for supporting VITALX'
+                      : passActive
+                          ? 'Ads hidden $passLabel · manage in Settings'
+                          : 'Remove ads forever for ${MonetizationConfig.removeAdsFallbackPrice} or watch a video for 24h',
+                  onTap: () => context.push('/profile/settings'),
+                ),
                 _MenuTile(
                   icon: Icons.settings_outlined,
                   color: c.textSecondary,

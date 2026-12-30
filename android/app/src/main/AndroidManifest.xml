@@ -1,10 +1,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- AdMob ad delivery & Play Billing licence checks. The app remains fully
+         usable offline; ads simply do not fill without a network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+
     <application
         android:label="VITALX"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:fullBackupContent="false">
+        <!-- Google test App ID while MonetizationConfig.usingTestAds is true.
+             Replace with the real AdMob App ID before publishing (must match
+             MonetizationConfig.admobAppId in lib/core/monetization_config.dart). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

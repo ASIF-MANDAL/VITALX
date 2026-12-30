@@ -24,5 +24,6 @@ Future<LocalStore> openTestStore() async {
     sessionsBox: await Hive.openBox<dynamic>('sessions_$n'),
     savedBox: await Hive.openBox<dynamic>('saved_$n'),
     bodyBox: await Hive.openBox<dynamic>('body_$n'),
+    monetizationBox: await Hive.openBox<dynamic>('monetization_$n'),
   );
 }

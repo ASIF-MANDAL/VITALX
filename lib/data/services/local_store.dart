@@ -1,6 +1,7 @@
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../models/body_entry.dart';
+import '../models/monetization_state.dart';
 import '../models/saved_state.dart';
 import '../models/user_profile.dart';
 import '../models/workout_session.dart';
@@ -13,15 +14,18 @@ class LocalStore {
     required this._sessionsBox,
     required this._savedBox,
     required this._bodyBox,
+    required this._monetizationBox,
   });
 
   static const _profileKey = 'profile';
   static const _savedKey = 'state';
+  static const _monetizationKey = 'state';
 
   final Box<dynamic> _profileBox;
   final Box<dynamic> _sessionsBox;
   final Box<dynamic> _savedBox;
   final Box<dynamic> _bodyBox;
+  final Box<dynamic> _monetizationBox;
 
   static Future<LocalStore> open() async {
     await Hive.initFlutter();
@@ -29,11 +33,13 @@ class LocalStore {
     final sessionsBox = await Hive.openBox<dynamic>('vitalx_sessions');
     final savedBox = await Hive.openBox<dynamic>('vitalx_saved');
     final bodyBox = await Hive.openBox<dynamic>('vitalx_body');
+    final monetizationBox = await Hive.openBox<dynamic>('vitalx_monetization');
     return LocalStore(
       profileBox: profileBox,
       sessionsBox: sessionsBox,
       savedBox: savedBox,
       bodyBox: bodyBox,
+      monetizationBox: monetizationBox,
     );
   }
 
@@ -125,6 +131,23 @@ class LocalStore {
     }
   }
 
+  // ───────────── Monetisation ─────────────
+  MonetizationState readMonetization() {
+    final map = _asMap(_monetizationBox.get(_monetizationKey));
+    if (map == null) return MonetizationState.initial();
+    try {
+      return MonetizationState.fromJson(map);
+    } catch (_) {
+      return MonetizationState.initial();
+    }
+  }
+
+  Future<void> writeMonetization(MonetizationState state) =>
+      _monetizationBox.put(_monetizationKey, state.toJson());
+
+  /// Wipes training data and profile answers. Deliberately keeps the
+  /// monetisation box so a paid "Remove ads" entitlement (and the daily
+  /// interstitial cap) survive a reset.
   Future<void> clearAll() async {
     await _profileBox.clear();
     await _sessionsBox.clear();

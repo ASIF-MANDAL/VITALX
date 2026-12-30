@@ -420,6 +420,7 @@ void main() {
         sessionsBox: sessionsBox,
         savedBox: savedBox,
         bodyBox: bodyBox,
+        monetizationBox: await Hive.openBox<dynamic>('corrupt_monetization'),
       );
 
       await profileBox.put('profile', {'name': 123, 'goals': 'nope'});
