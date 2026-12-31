@@ -12,7 +12,7 @@ A local-first Flutter training app featuring personalized workouts, guided 3D-re
 - **Progress, Body Tracking & Gamification** — Streaks, weekly volume/minutes charts (`fl_chart`), PRs, weight & body measurements history, goals, XP levels, and achievements.
 - **Sharing & Legal** — Share workout/profile summaries from the app (honouring the "Include stats" and "Private profile" settings), plus offline Privacy Policy and Terms screens, open-source licences and support contact in Settings.
 - **Local Persistence** — Offline-first storage via Hive (`local_store.dart`) and Android cloud backup disabled; dark and light themes with `Sora` and `Manrope` typography. Every training feature works without a connection.
-- **Monetisation (removable)** — Google AdMob banner (Workout Library only), capped post-workout interstitial (max 1/day) and opt-in rewarded video for a 24-hour ad-free pass; one-time Play Billing purchase `remove_ads` ("Remove ads forever") with Restore Purchases and Google UMP consent. No ads during onboarding, active workouts or cold start; ads never block training offline. Real AdMob App ID, banner, interstitial and rewarded unit IDs and all rules live in `lib/core/monetization_config.dart`. See [`docs/PLAY_STORE_RELEASE.md`](docs/PLAY_STORE_RELEASE.md#monetisation-setup-admob--play-billing).
+- **Monetisation (removable)** — Google AdMob banner (Workout Library only), capped post-workout interstitial (max 1/day) and opt-in rewarded video for a 24-hour ad-free pass; one-time Play Billing purchase `remove_ads` ("Remove ads forever") with Restore Purchases and Google UMP consent. No ads during onboarding, active workouts or cold start; ads never block training offline. Real AdMob App ID, banner, interstitial and rewarded unit IDs and all rules live in `lib/core/monetization_config.dart`. See [`store/PLAY_STORE_RELEASE.md`](store/PLAY_STORE_RELEASE.md#monetisation-setup-admob--play-billing).
 
 ## Project Structure
 
@@ -31,8 +31,9 @@ tool/
   make_icons.py         Launcher icons, adaptive icon layers, 512px store icon
   make_store_assets.py  Play feature graphic (1024×500) from a real phone screenshot
 test/          Unit tests, demo registry & asset checks, guide/share/legal tests, widget integration tests
-docs/          GitHub Pages site: landing page, privacy policy, terms, release guide
+docs/          GitHub Pages site: landing page, privacy policy, terms, screenshots
 store/play/    Play Store listing kit: copy, data-safety answers, icon, feature graphic, screenshots
+store/         Release guide (kept out of the published `/docs` site) + Play listing kit
 ```
 
 ## Development Commands
@@ -51,7 +52,7 @@ flutter build apk --release         # dist/VITALX-release.apk  (sideload / test)
 
 VITALX `1.0.0` is configured for release under the application id `com.asifmandal.vitalx` with release signing, adaptive launcher icon, dark splash screen and disabled Android backup. See:
 
-- [`docs/PLAY_STORE_RELEASE.md`](docs/PLAY_STORE_RELEASE.md) — complete Play Store release guide, signing-key backup, GitHub Pages setup and update procedure.
+- [`store/PLAY_STORE_RELEASE.md`](store/PLAY_STORE_RELEASE.md) — complete Play Store release guide, signing-key backup, GitHub Pages setup and update procedure (kept outside `docs/` so it is not published on the public site).
 - [`store/play/listing.md`](store/play/listing.md) — copy/paste store listing copy plus Data safety and Content rating answers.
 - [`docs/index.html`](docs/index.html), [`docs/privacy.html`](docs/privacy.html), [`docs/terms.html`](docs/terms.html) — public site published with GitHub Pages from `/docs`.
 

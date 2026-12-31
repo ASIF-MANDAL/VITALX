@@ -4,14 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VITALX — Train with intent. Track your evolution.</title>
-  <meta name="description" content="VITALX is an offline-first fitness app: personalised workouts, 28 guided trainer demos, video tutorials and written guides for 62 exercises, private progress tracking, and limited ads you can remove forever." />
+  <meta name="description" content="VITALX is an offline-first Android fitness app: personalised workouts, 28 guided trainer demos, tutorials and written guides for 62 exercises, private progress tracking, and limited ads you can remove forever." />
   <meta name="theme-color" content="#08090D" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
   <link rel="canonical" href="https://asif-mandal.github.io/VITALX/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://asif-mandal.github.io/VITALX/" />
   <meta property="og:title" content="VITALX — Train with intent. Track your evolution." />
-  <meta property="og:description" content="Offline-first fitness app with guided trainer demos, exercise video tutorials, private progress tracking and limited ads you can remove forever." />
+  <meta property="og:description" content="Offline-first fitness app with guided trainer demos, exercise tutorials, private progress tracking and limited ads you can remove forever." />
   <meta property="og:image" content="https://asif-mandal.github.io/VITALX/feature-graphic.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="style.css" />
@@ -23,82 +24,264 @@
     </a>
     <nav aria-label="Site links">
       <a href="./index.html" aria-current="page">Home</a>
+      <a class="optional" href="#features">Features</a>
+      <a class="optional" href="#screenshots">Screenshots</a>
       <a href="./privacy.html">Privacy</a>
       <a href="./terms.html">Terms</a>
       <a href="https://github.com/ASIF-MANDAL/VITALX" rel="noopener">GitHub</a>
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <section class="hero">
       <div>
         <p class="overline">Offline-first fitness · Android</p>
-        <h1>Train with intent.<br />Track your evolution.</h1>
+        <h1>Train with intent.<br /><span class="accent">Track your evolution.</span></h1>
         <p class="lead">
           VITALX turns your phone into a private training studio: personalised workout plans,
-          28 guided trainer demonstrations, video tutorials and written guides for every
-          exercise — no account, no tracking, and limited ads you can remove forever.
+          28 guided trainer demonstrations, and video tutorials plus written guides for all
+          62 exercises. No account. Training data stays on your device. Limited ads you can
+          remove forever.
         </p>
+        <div class="hero-badges" aria-label="Highlights">
+          <span class="chip">100% offline training</span>
+          <span class="chip">No account needed</span>
+          <span class="chip">Data stays on device</span>
+        </div>
         <div class="cta-row">
           <a class="btn" href="https://github.com/ASIF-MANDAL/VITALX" rel="noopener">Explore VITALX on GitHub</a>
-          <a class="btn ghost" href="./privacy.html">Read our privacy promise</a>
+          <a class="btn ghost" href="#screenshots">See the app</a>
+        </div>
+        <p class="hero-note">Android 7.0+ · Version 1.0.0 · Google Play release in preparation</p>
+      </div>
+      <div class="hero-visual">
+        <div class="phone">
+          <img src="./screenshots/01-home.webp" alt="VITALX home screen showing today's recommended workout, training reminder and activity rings" width="720" height="1600" fetchpriority="high" />
+        </div>
+        <div class="float-badge fb-one"><strong>28</strong><span>guided trainer demos</span></div>
+        <div class="float-badge fb-two"><strong>62</strong><span>exercises with guides</span></div>
+      </div>
+    </section>
+
+    <section class="stats-band" aria-label="VITALX at a glance">
+      <div class="stat"><strong>62</strong><span>exercises with tutorials &amp; guides</span></div>
+      <div class="stat"><strong>28</strong><span>guided trainer demonstrations</span></div>
+      <div class="stat"><strong>22</strong><span>curated workouts + custom builder</span></div>
+      <div class="stat"><strong>0</strong><span>accounts, sign-ups or logins</span></div>
+    </section>
+
+    <section class="section" id="screenshots" aria-labelledby="screenshots-title">
+      <div class="section-head">
+        <p class="overline">A look inside</p>
+        <h2 class="section-title" id="screenshots-title">Every set, timed and tracked.</h2>
+        <p class="section-lead">Real screens from the Android app — dark-first, lime-accented and built to keep you focused on the next rep.</p>
+      </div>
+      <div class="shot-grid">
+        <figure class="shot-card">
+          <img src="./screenshots/01-home.webp" alt="VITALX Today dashboard with recommended workout Shred 360 and daily activity rings" width="720" height="1600" decoding="async" />
+          <figcaption><strong>Today</strong><span>Your next workout, activity rings and daily focus at a glance.</span></figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="./screenshots/02-workouts.webp" alt="VITALX Workout Library with search, category filters and workout cards" width="720" height="1600" decoding="async" />
+          <figcaption><strong>Workout Library</strong><span>Search, filter by category and pick the session that fits your day.</span></figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="./screenshots/03-guided-demo.webp" alt="Guided trainer demonstration of a Barbell Back Squat with camera angles and playback controls" width="720" height="1600" decoding="async" />
+          <figcaption><strong>Guided trainer demo</strong><span>Front, three-quarter and side views with speed and phase controls.</span></figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="./screenshots/04-watch-and-learn.webp" alt="Exercise screen for the Barbell Back Squat with curated video tutorial links" width="720" height="1600" decoding="async" />
+          <figcaption><strong>Watch &amp; learn</strong><span>Hand-picked tutorial videos open in your browser — the app stays offline.</span></figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="./screenshots/05-exercise-guide.webp" alt="Written exercise guide for the Goblet Squat with step-by-step form cues and coach's tip" width="720" height="1600" decoding="async" />
+          <figcaption><strong>Exercise guide</strong><span>Clear steps, form cues, muscle focus and coach tips for every exercise.</span></figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="./screenshots/06-active-workout.webp" alt="Active workout screen tracking sets, rest timer, form cue and next exercise" width="720" height="1600" decoding="async" />
+          <figcaption><strong>Active workout</strong><span>Log sets, run the rest timer and preview what comes next.</span></figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="./screenshots/07-progress.webp" alt="VITALX Progress screen showing weekly activity chart, streaks and training totals" width="720" height="1600" decoding="async" />
+          <figcaption><strong>Progress</strong><span>Weekly activity, training totals, streaks and personal records.</span></figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="./screenshots/08-profile.webp" alt="VITALX Profile screen with level, XP, lifetime stats and account and body tools" width="720" height="1600" decoding="async" />
+          <figcaption><strong>Your corner</strong><span>Level, XP, stats, history and settings — stored only on your device.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="section-head">
+        <p class="overline">Built for real training</p>
+        <h2 class="section-title" id="features-title">Everything you need. Nothing you don't.</h2>
+        <p class="section-lead">Thoughtful coaching tools for home, gym or wherever you train — without an account or a subscription.</p>
+      </div>
+      <div class="feature-grid landing-grid">
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11" /></svg>
+          </span>
+          <h3>Guided trainer demos</h3>
+          <p>28 exercises rendered from a rigged athlete model across front, three-quarter and side cameras, with adjustable speed, phase timeline, muscle maps and common-mistake fixes.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M10 8.5l6 3.5-6 3.5z" /></svg>
+          </span>
+          <h3>62 exercises, fully explained</h3>
+          <p>Every exercise includes a hand-picked YouTube tutorial plus links to trusted written guides. Links open in your browser, so the app stays offline.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M9 2h6" /></svg>
+          </span>
+          <h3>Live workout tracker</h3>
+          <p>Set-by-set logging, rest timer, upcoming-exercise previews, optional spoken coach cues and partial-session saving — for home or gym.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+          </span>
+          <h3>Progress that stays yours</h3>
+          <p>Streak calendar, weekly volume charts, personal records, body check-ins, XP levels and achievements — stored only on your device with Android cloud backup off.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-4.2 7-10a7 7 0 1 0-14 0c0 5.8 7 10 7 10z" /><circle cx="12" cy="11" r="2.5" /></svg>
+          </span>
+          <h3>Home, gym or anywhere</h3>
+          <p>Build custom workouts, track in kg or lbs and cm or inches, set reminders and nudges, and tick off daily targets for steps, minutes and energy.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="M9 12l2 2 4-4" /></svg>
+          </span>
+          <h3>Free, with ads you control</h3>
+          <p>No ads during onboarding, active workouts or cold start. One small banner in the Workout Library, at most one post-workout interstitial per day, and an optional rewarded video for 24 hours ad-free. Remove ads forever for ₹99 via Google Play. Ads never load offline.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section steps-section" aria-labelledby="steps-title">
+      <div class="section-head">
+        <p class="overline">Simple by design</p>
+        <h2 class="section-title" id="steps-title">From first launch to your first streak.</h2>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="step-number">01</span>
+          <h3>Pick your focus</h3>
+          <p>Tell VITALX your goals, experience, equipment and weekly schedule. Your plan and daily targets are built locally on your device.</p>
+        </article>
+        <article class="step">
+          <span class="step-number">02</span>
+          <h3>Train with guidance</h3>
+          <p>Follow trainer demos and form cues, log each set and let the rest timer keep your session moving. Use the written guide whenever you need a refresher.</p>
+        </article>
+        <article class="step">
+          <span class="step-number">03</span>
+          <h3>See your evolution</h3>
+          <p>Watch history, streaks, weekly volume, personal records, body check-ins, XP and achievements build up — all private, all on your device.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="privacy-band" id="privacy" aria-labelledby="privacy-title">
+      <div>
+        <p class="overline">Private by design</p>
+        <h2 class="section-title" id="privacy-title">Your training data stays yours.</h2>
+        <p class="section-lead">
+          VITALX does not ask for an account and does not run a server that stores your training data. Your profile, workouts, body check-ins and progress live only in the app's private storage on your phone.
+        </p>
+        <p class="section-lead">
+          The app is free and supported by limited Google AdMob ads you can remove forever. Ads need a connection; without one, every training feature still works and ads simply do not load.
+        </p>
+        <div class="cta-row">
+          <a class="btn" href="./privacy.html">Read the Privacy Policy</a>
+          <a class="btn ghost" href="./terms.html">Terms of Use</a>
         </div>
       </div>
-      <div class="phone">
-        <img src="./screenshot-home.png" alt="VITALX home screen showing today's recommended workout, training reminder and activity rings" width="1080" height="2400" loading="eager" />
+      <ul class="check-list">
+        <li>No account, sign-up or login</li>
+        <li>Training data stored only on your device</li>
+        <li>Android cloud backup disabled</li>
+        <li>Reset all data at any time from Settings</li>
+        <li>Limited ads by Google AdMob, removable forever</li>
+        <li>Consent choices shown before ads where required by law</li>
+      </ul>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="overline">Good to know</p>
+        <h2 class="section-title" id="faq-title">Questions, answered.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Is VITALX really free?</summary>
+          <p>Yes. VITALX is free to use and supported by limited ads. You can watch an optional rewarded video for a 24-hour ad-free pass, or remove ads forever with a one-time ₹99 purchase on Google Play. Restore Purchases brings your ad-free status back on a new device signed in to the same Google Play account.</p>
+        </details>
+        <details>
+          <summary>Does it work offline?</summary>
+          <p>Yes. Your workouts, guided trainer demos, built-in exercise guides, history and progress work without a connection. Optional YouTube tutorials and written-guide links open in your browser, and ads or Play Billing need internet access — everything else keeps working offline.</p>
+        </details>
+        <details>
+          <summary>Do I need an account?</summary>
+          <p>No. There is no sign-up, login, subscription or email requirement. Open the app and start training.</p>
+        </details>
+        <details>
+          <summary>Where is my data stored?</summary>
+          <p>Your profile, workouts, body check-ins, personal records and settings are stored only on your device. Android cloud backup is disabled. You can erase everything at any time from Settings → Reset all data. A “Remove ads forever” purchase stays with your Google Play account.</p>
+        </details>
+        <details>
+          <summary>Why does VITALX need internet permission?</summary>
+          <p>Only for ads and Google Play Billing. VITALX uses Google AdMob to show limited ads and Google Play Billing to process the optional remove-ads purchase; both need a connection. Your training data is never sent to us or to Google. See the <a href="./privacy.html">Privacy Policy</a> for details on what the AdMob SDK processes.</p>
+        </details>
+        <details>
+          <summary>How are ads kept out of the way?</summary>
+          <p>No ads appear during onboarding, during an active workout or on cold start. You'll only see a small banner at the end of the Workout Library, at most one interstitial per day when leaving a finished workout, and a rewarded video only when you choose to watch one. While an ad-free pass is active or ads are removed, banners and interstitials are not requested.</p>
+        </details>
+        <details>
+          <summary>Is VITALX medical advice?</summary>
+          <p>No. VITALX provides general fitness and exercise information. It is not a medical device and does not diagnose or treat any condition. Consult a qualified professional before starting a new training programme, especially if you have an injury or health condition.</p>
+        </details>
       </div>
     </section>
 
-    <section class="feature-grid" aria-label="Features">
-      <article class="feature">
-        <h3>Guided trainer demos</h3>
-        <p>28 exercises rendered from a rigged athlete model across front, three-quarter and side cameras, with adjustable speed, phase timeline, muscle maps and common-mistake fixes.</p>
-      </article>
-      <article class="feature">
-        <h3>Video tutorials &amp; written guides</h3>
-        <p>Every one of the 62 exercises includes a hand-picked YouTube tutorial plus links to trusted written guides. Links open in your browser, so the app stays offline.</p>
-      </article>
-      <article class="feature">
-        <h3>Live workout tracker</h3>
-        <p>Set-by-set logging, rest timer, upcoming-exercise previews, optional spoken coach cues and partial-session saving — for home or gym.</p>
-      </article>
-      <article class="feature">
-        <h3>Progress that stays yours</h3>
-        <p>Streak calendar, weekly volume charts, personal records, body check-ins, XP levels and achievements — stored only on your device with Android cloud backup off.</p>
-      </article>
-      <article class="feature">
-        <h3>Private by design</h3>
-        <p>No sign-up. Training data stays on your device and Android cloud backup is off. Reset all data at any time from Settings.</p>
-      </article>
-      <article class="feature">
-        <h3>Free, with ads you control</h3>
-        <p>No ads during onboarding or workouts. A small banner in the Workout Library, at most one post-workout interstitial per day, and an optional rewarded video for 24 hours ad-free. Remove ads forever for ₹99 via Google Play, or use Restore Purchases on a new device. Ads never load offline.</p>
-      </article>
-      <article class="feature">
-        <h3>Built for release</h3>
-        <p>Version 1.0.0 is a signed Android release (package <code>com.asifmandal.vitalx</code>). Store listing copy, graphics and release instructions live in the repository.</p>
-      </article>
-    </section>
-
-    <section class="feature-grid" aria-label="Listings">
-      <article class="feature">
-        <h3>Google Play</h3>
-        <p>VITALX is preparing for release on Google Play as <strong>VITALX: Home Workout Tracker</strong>. Once published, open the listing from the app's Settings.</p>
-      </article>
-      <article class="feature">
-        <h3>Support</h3>
-        <p>Questions, bug reports or ideas? Email <a href="mailto:asifmandal67@gmail.com">asifmandal67@gmail.com</a>.</p>
-      </article>
-      <article class="feature">
-        <h3>Legal</h3>
-        <p><a href="./privacy.html">Privacy Policy</a> · <a href="./terms.html">Terms of Use</a> — both mirrored offline inside the app.</p>
-      </article>
+    <section class="section" id="get" aria-labelledby="get-title">
+      <div class="promo">
+        <img src="./feature-graphic.png" alt="VITALX — Train with intent. Track your evolution. Guided exercise demos, written steps and video tutorials plus offline workout tracking." width="1024" height="500" decoding="async" />
+      </div>
+      <div class="section-head">
+        <p class="overline">Get VITALX</p>
+        <h2 class="section-title" id="get-title">Coming to Google Play.</h2>
+      </div>
+      <div class="play-grid">
+        <article class="play-card">
+          <img class="app-icon" src="./icon-512.png" alt="VITALX app icon" width="72" height="72" loading="lazy" />
+          <div>
+            <h3>VITALX: Home Workout Tracker</h3>
+            <p>Version 1.0.0 for Android is preparing for its Google Play release. Once published, you'll find the listing link in the app's Settings.</p>
+            <span class="pill">Google Play · coming soon</span>
+          </div>
+        </article>
+        <article class="feature">
+          <h3>Support</h3>
+          <p>Questions, bug reports or ideas? Email <a href="mailto:asifmandal67@gmail.com">asifmandal67@gmail.com</a>.</p>
+        </article>
+        <article class="feature">
+          <h3>Legal &amp; source</h3>
+          <p><a href="./privacy.html">Privacy Policy</a> · <a href="./terms.html">Terms of Use</a> — both mirrored offline inside the app. Source code and release notes live on <a href="https://github.com/ASIF-MANDAL/VITALX" rel="noopener">GitHub</a>.</p>
+        </article>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer wide">
     <p>VITALX · version 1.0.0 · Asif Mandal</p>
-    <p><a href="https://github.com/ASIF-MANDAL/VITALX" rel="noopener">Source code</a> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></p>
+    <p><a href="https://github.com/ASIF-MANDAL/VITALX" rel="noopener">Source code</a> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · <a href="mailto:asifmandal67@gmail.com">Contact</a></p>
   </footer>
 </body>
 </html>
